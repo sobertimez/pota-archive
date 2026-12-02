@@ -69,8 +69,23 @@ def build() -> Path:
         cmd[cmd.index("--onedir") + 1:cmd.index("--onedir") + 1] = ["--osx-bundle-identifier", "local.pota.archive"]
     run(cmd, cwd=work)
     out = work / "dist" / (f"{name}.app" if MAC else name)
+    if MAC:
+        mac_finish(out, ver)
     check(out)
     return out, work, ver
+
+
+def mac_finish(app: Path, ver: str):
+    """맥 앱: Info.plist에 버전을 넣고 무료 서명(ad-hoc)을 붙인다.
+    서명이 아예 없으면 인터넷에서 받은 앱을 최신 macOS가 「손상되었다」며 막는다 → 서명이 있으면 「그래도 열기」로 열 수 있다."""
+    import plistlib
+    pl = app / "Contents" / "Info.plist"
+    d = plistlib.loads(pl.read_bytes())
+    d.update({"CFBundleShortVersionString": ver, "CFBundleVersion": ver, "CFBundleDisplayName": "포타 보관함"})
+    pl.write_bytes(plistlib.dumps(d))
+    run(["codesign", "--force", "--deep", "--sign", "-", str(app)])
+    run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app)])
+    print("맥 앱 서명(ad-hoc) 확인 통과", flush=True)
 
 
 def check(out: Path):
@@ -98,6 +113,7 @@ README = """포타 보관함 {ver}
 [맥]
 1. 「포타 보관함.app」을 응용 프로그램 폴더로 옮기고 실행하세요.
    처음엔 「확인되지 않은 개발자」 경고가 떠요 → 앱을 Control+클릭 → 「열기」.
+   그래도 안 열리면(macOS 15 이후) 시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 「그래도 열기」를 누르세요.
    애플 실리콘 맥에서 「Rosetta 설치」 창이 뜨면 「설치」를 누르세요(인텔용으로 만든 앱이라 한 번 필요해요).
 2. 브라우저에 화면이 열려요. 끌 때는 화면 맨 아래 「프로그램 끄기」.
 
