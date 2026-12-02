@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-15-intel]   # 맥은 인텔(애플 실리콘 맥에서도 로제타로 돎) — arm64 러너가 붐벼 두 번 취소돼서 2026-12-03 바꿈
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
