@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포타 보관함 — 포스타입 글을 내 PC에 보관해요</title>
+<meta name="description" content="포스타입 글 · 시리즈 · 작가 페이지 링크를 넣으면 내 계정으로 볼 수 있는 글을 내 PC에 TXT · HTML · PDF · EPUB로 보관하는 무료 프로그램이에요. 윈도우 · 맥.">
+<meta property="og:title" content="포타 보관함">
+<meta property="og:description" content="좋아하는 포스타입 글을 내 PC에 오래오래 보관해요. 윈도우 · 맥 · 무료">
+<meta property="og:image" content="cards/00.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 애플 디자인(DESIGN.md): Action Blue 하나 · 밝은/어두운 타일 번갈아 · 그림자는 제품 화면에만 · 알약 버튼 */
+:root{--blue:#0066cc;--blue-dark:#2997ff;--ink:#1d1d1f;--muted:#6e6e73;--parch:#f5f5f7;--hair:#e0e0e0;--tile:#272729}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.47;letter-spacing:-.022em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+img,video{display:block;max-width:100%;height:auto}
+.gnav{position:sticky;top:0;z-index:50;height:44px;background:rgba(0,0,0,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.gnav .in{max-width:1024px;height:100%;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:28px;font-size:12px}
+.gnav b{color:#f5f5f7;font-size:14px;font-weight:600;margin-right:auto}
+.gnav a{color:#d2d2d7}.gnav a:hover{color:#fff;text-decoration:none}
+.gnav .cta{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px}
+.tile{padding:96px 22px;text-align:center;overflow:hidden}
+.tile.parch{background:var(--parch)}.tile.dark{background:#000;color:#f5f5f7}.tile.dark2{background:var(--tile);color:#f5f5f7}
+.eyebrow{font-size:21px;font-weight:600;color:var(--blue);margin-bottom:8px;letter-spacing:.01em}
+.dark .eyebrow,.dark2 .eyebrow{color:var(--blue-dark)}
+h1{font-size:80px;font-weight:600;letter-spacing:-.045em;line-height:1.05}
+h2{font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1.07}
+.lead{font-size:28px;font-weight:400;line-height:1.3;margin:16px auto 0;max-width:760px;letter-spacing:-.02em}
+.sub{font-size:19px;color:var(--muted);max-width:680px;margin:14px auto 0}
+.dark .sub,.dark2 .sub{color:#a1a1a6}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 24px;font-size:17px;border:1px solid var(--blue);transition:transform .15s}
+.btn:active{transform:scale(.95)}.btn:hover{text-decoration:none}
+.btn.fill{background:var(--blue);color:#fff}.btn.ghost{color:var(--blue);background:transparent}
+.dark .btn.ghost,.dark2 .btn.ghost{color:var(--blue-dark);border-color:var(--blue-dark)}
+.btn[aria-disabled=true]{background:#d2d2d7;border-color:#d2d2d7;color:#6e6e73;pointer-events:none}
+.ver{font-size:14px;color:var(--muted);margin-top:14px}
+.shot{max-width:1080px;margin:64px auto 0;border-radius:18px;overflow:hidden;box-shadow:rgba(0,0,0,.22) 3px 5px 30px 0;background:#fff}
+.shot .bar{height:28px;background:#f0f0f2;border-bottom:1px solid var(--hair);display:flex;gap:8px;align-items:center;padding-left:14px}
+.shot .bar i{width:11px;height:11px;border-radius:50%;background:#d2d2d7}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.chips span{font-size:15px;padding:7px 16px;border-radius:999px;border:1px solid #d2d2d7;color:var(--ink)}
+.dark .chips span{border-color:#424245;color:#f5f5f7}
+.grid{max-width:1024px;margin:56px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:left}
+.card{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:28px}
+.card .ic{width:40px;height:40px;border-radius:50%;background:var(--parch);color:var(--blue);display:grid;place-items:center;font-weight:600;font-size:18px;margin-bottom:18px}
+.card h3{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+.card p{font-size:16px;color:var(--muted)}
+.split{max-width:1024px;margin:0 auto;display:grid;grid-template-columns:1fr 1.3fr;gap:56px;align-items:center;text-align:left}
+.split.rev{grid-template-columns:1.3fr 1fr}.split.rev .txt{order:2}
+.split h2{font-size:48px}.split .lead{margin-left:0;font-size:24px}.split .sub{margin-left:0}
+.split .shot{margin:0}
+.steps{max-width:880px;margin:48px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:left}
+.steps div{border-top:1px solid #424245;padding-top:20px}
+.steps b{display:block;font-size:40px;font-weight:600;color:var(--blue-dark);margin-bottom:8px}
+.steps h3{font-size:21px;font-weight:600;margin-bottom:6px}.steps p{font-size:16px;color:#a1a1a6}
+.video{max-width:1024px;margin:48px auto 0;border-radius:18px;overflow:hidden;box-shadow:rgba(0,0,0,.22) 3px 5px 30px 0;background:#000}
+.video video{width:100%}
+.cards{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:48px max(22px,calc(50vw - 512px)) 12px;margin:0 -22px;scrollbar-width:thin}
+.cards img{flex:none;width:300px;border-radius:18px;scroll-snap-align:start;border:1px solid var(--hair)}
+.dl{max-width:880px;margin:48px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+.dl .card{padding:32px}
+.dl h3{font-size:28px}.dl .btn{margin-top:20px}
+.dl ol{margin:18px 0 0 20px;color:var(--muted);font-size:15px}.dl li{margin:4px 0}
+.faq{max-width:760px;margin:40px auto 0;text-align:left}
+.faq details{border-bottom:1px solid var(--hair);padding:20px 0}
+.faq summary{font-size:19px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}
+.faq summary::after{content:"+";color:var(--blue);font-weight:400;font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin-top:12px;color:var(--muted);font-size:16px}
+.rules{max-width:880px;margin:48px auto 0;display:grid;grid-template-columns:repeat(2,1fr);gap:28px 48px;text-align:left}
+.rules h3{font-size:21px;font-weight:600;margin-bottom:6px}.rules p{color:#a1a1a6;font-size:16px}
+footer{background:var(--parch);padding:40px 22px 56px;font-size:12px;color:var(--muted)}
+footer .in{max-width:1024px;margin:0 auto;display:flex;flex-direction:column;gap:10px;line-height:1.6}
+footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;padding-top:14px}
+@media (max-width:833px){
+  h1{font-size:56px}h2,.split h2{font-size:40px}.lead{font-size:22px}
+  .grid,.dl,.steps,.rules{grid-template-columns:1fr}
+  .split,.split.rev{grid-template-columns:1fr;gap:32px;text-align:center}.split.rev .txt{order:0}
+  .split .lead,.split .sub{margin-left:auto}
+  .gnav .hide{display:none}
+  .tile{padding:72px 20px}
+}
+@media (max-width:419px){h1{font-size:44px}h2,.split h2{font-size:32px}.lead{font-size:20px}}
+</style>
+</head>
+<body>
+<nav class="gnav"><div class="in"><b>포타 보관함</b><a class="hide" href="#features">기능</a><a class="hide" href="#guide">사용법</a><a class="hide" href="#faq">자주 묻는 질문</a><a class="cta" href="#download">내려받기</a></div></nav>
+
+<section class="tile">
+  <div class="eyebrow">윈도우 · 맥 · 무료</div>
+  <h1>포타 보관함</h1>
+  <p class="lead">좋아하는 포스타입 글을<br>내 PC에 오래오래 보관해요.</p>
+  <div class="btns"><a class="btn fill" href="#download">내려받기</a><a class="btn ghost" href="#guide">사용법 보기 ›</a></div>
+  <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/list.jpg" alt="포타 보관함 화면 — 카테고리와 시리즈별로 정리된 보관한 글 목록" width="2560" height="1720"></div>
+</section>
+
+<section class="tile dark">
+  <div class="eyebrow">링크 하나면 돼요</div>
+  <h2>글 · 시리즈 · 작가 페이지.<br>넣으면 전부 받아요.</h2>
+  <p class="sub">시리즈는 모든 편을 순서대로, 작가 페이지는 그 채널의 글을 전부 받아요. 한 번 넣어 두면 새 글도 알아서 받아요.</p>
+  <div class="chips"><span>TXT</span><span>HTML</span><span>PDF</span><span>EPUB</span></div>
+  <div class="shot" style="max-width:900px"><div class="bar"><i></i><i></i><i></i></div><img src="img/add.jpg" alt="링크를 넣고 보관하기를 누른 화면" loading="lazy" width="2560" height="1720"></div>
+</section>
+
+<section class="tile parch" id="features">
+  <div class="eyebrow">기능</div>
+  <h2>받는 것에서 끝나지 않아요.</h2>
+  <div class="grid">
+    <div class="card"><div class="ic">1</div><h3>그림까지 그대로</h3><p>본문과 그림을 TXT · HTML · PDF로 남겨요. 시리즈는 EPUB 전자책 한 권으로도 만들어요.</p></div>
+    <div class="card"><div class="ic">2</div><h3>새 글은 알아서</h3><p>넣어 둔 작가 · 시리즈를 정한 간격마다 확인해서 새 글을 받아요.</p></div>
+    <div class="card"><div class="ic">3</div><h3>고친 글 · 내려간 글</h3><p>작가가 글을 고치면 옛 판도 남기고, 원문이 내려가도 받아 둔 글은 그대로예요.</p></div>
+    <div class="card"><div class="ic">4</div><h3>그룹 · CP별 정리</h3><p>CP 명 · 멤버 이름을 알려 주면 알아서 분류하고 해시태그를 달아요.</p></div>
+    <div class="card"><div class="ic">5</div><h3>본문까지 찾기</h3><p>기억나는 문장 한 줄로도 글을 찾을 수 있어요.</p></div>
+    <div class="card"><div class="ic">6</div><h3>이어 읽기</h3><p>어디까지 읽었는지 기억해서, 다음에 그 자리부터 이어서 봐요.</p></div>
+  </div>
+</section>
+
+<section class="tile">
+  <div class="split">
+    <div class="txt"><div class="eyebrow">읽기</div><h2>받자마자<br>바로 읽어요.</h2><p class="lead">화면 가득 본문이 열리고, 다음 편으로 바로 넘어가요.</p></div>
+    <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/reader.jpg" alt="읽기 화면" loading="lazy" width="2560" height="1720"></div>
+  </div>
+</section>
+
+<section class="tile parch">
+  <div class="split rev">
+    <div class="txt"><div class="eyebrow">찾기</div><h2>그 문장,<br>어느 글이었지?</h2><p class="lead">제목 · 작가 · 태그에 본문 속 문장까지 찾아요.</p></div>
+    <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/search.jpg" alt="본문 검색 결과" loading="lazy" width="2560" height="1720"></div>
+  </div>
+</section>
+
+<section class="tile dark2">
+  <div class="eyebrow">내 PC에만</div>
+  <h2>받은 글도, 로그인 정보도<br>어디로도 보내지 않아요.</h2>
+  <p class="sub">로그인은 내 브라우저 창에서 직접 해요. 비밀번호는 보관함이 보지 않고, 모든 것은 이 PC에만 저장돼요. 코드는 GitHub에 공개돼 있어요.</p>
+  <div class="steps">
+    <div><b>1</b><h3>로그인</h3><p>「포스타입 로그인」을 누르고 뜬 창에서 평소처럼 로그인해요.</p></div>
+    <div><b>2</b><h3>링크 넣기</h3><p>글 · 시리즈 · 작가 페이지 링크를 붙여 넣고 「보관하기」.</p></div>
+    <div><b>3</b><h3>읽고 모으기</h3><p>받은 글은 바로 읽고, 새 글은 알아서 받아요.</p></div>
+  </div>
+</section>
+
+<section class="tile" id="guide">
+  <div class="eyebrow">사용법</div>
+  <h2>1분 30초면 다 알아요.</h2>
+  <div class="video"><video src="img/guide.mp4" poster="img/guide_poster.jpg" controls preload="none" playsinline></video></div>
+  <div class="cards" aria-label="사용법 카드">
+    <img src="cards/00.jpg" alt="포타 보관함 사용법 표지" loading="lazy"><img src="cards/01.jpg" alt="받아서 열기" loading="lazy"><img src="cards/02.jpg" alt="포스타입 로그인" loading="lazy"><img src="cards/03.jpg" alt="링크 넣고 보관하기" loading="lazy"><img src="cards/04.jpg" alt="보관한 글 보기" loading="lazy"><img src="cards/05.jpg" alt="바로 읽기" loading="lazy"><img src="cards/06.jpg" alt="본문까지 찾기" loading="lazy"><img src="cards/07.jpg" alt="분류 · 태그" loading="lazy"><img src="cards/08.jpg" alt="새 글은 알아서" loading="lazy"><img src="cards/09.jpg" alt="EPUB · 삭제 · 휴지통" loading="lazy"><img src="cards/10.jpg" alt="꼭 지켜 주세요" loading="lazy">
+  </div>
+</section>
+
+<section class="tile parch" id="download">
+  <div class="eyebrow">내려받기</div>
+  <h2>무료로 받아요.</h2>
+  <p class="sub">크롬 계열 브라우저(엣지 · 크롬 · 웨일 등)가 있어야 해요. 설치 과정 없이 압축만 풀면 돼요.</p>
+  <div class="dl">
+    <div class="card"><h3>윈도우</h3><p>윈도우 10 · 11 (64비트)</p>
+      <a class="btn fill" id="dlWin" href="https://github.com/sobertimez/pota-archive/releases/latest">윈도우용 받기</a>
+      <ol><li>zip 압축을 풀고 PotaArchive.exe를 실행해요.</li><li>「Windows의 PC 보호」가 뜨면 「추가 정보」 → 「실행」.</li><li>검은 창을 닫으면 프로그램이 꺼져요.</li></ol></div>
+    <div class="card"><h3>맥</h3><p>macOS (애플 실리콘)</p>
+      <a class="btn fill" id="dlMac" href="https://github.com/sobertimez/pota-archive/releases/latest">맥용 받기</a>
+      <ol><li>zip 압축을 풀고 「포타 보관함」을 응용 프로그램 폴더로 옮겨요.</li><li>처음엔 앱을 Control+클릭 → 「열기」.</li><li>끌 때는 화면 맨 아래 「프로그램 끄기」.</li></ol></div>
+  </div>
+  <p class="ver" id="ver">최신 버전을 확인하고 있어요…</p>
+</section>
+
+<section class="tile dark">
+  <div class="eyebrow">꼭 지켜 주세요</div>
+  <h2>개인 소장용이에요.</h2>
+  <div class="rules">
+    <div><h3>다시 퍼뜨리지 않기</h3><p>받은 글은 나만 읽어요. 공유하거나 다시 올리지 말아 주세요.</p></div>
+    <div><h3>볼 수 있는 글만</h3><p>구매하지 않은 유료 글 · 가입하지 않은 멤버십 글은 받을 수 없어요. 잠금을 우회하지 않아요.</p></div>
+    <div><h3>작가를 응원해 주세요</h3><p>보관은 보관이고, 좋아하는 작가에게는 원문에서 응원을 남겨 주세요.</p></div>
+    <div><h3>공식 프로그램이 아니에요</h3><p>포스타입과 관계없는 개인이 만든 프로그램이에요.</p></div>
+  </div>
+</section>
+
+<section class="tile" id="faq">
+  <div class="eyebrow">자주 묻는 질문</div>
+  <h2>궁금한 점이 있나요?</h2>
+  <div class="faq">
+    <details><summary>로그인을 꼭 해야 하나요?</summary><p>포스타입은 로그인하지 않으면 무료 글도 중간까지만 보여 줘요. 로그인해야 글 전체를 받을 수 있어요. 로그인하기 전에 받다 잘린 글은 로그인하면 자동으로 다시 받아요.</p></details>
+    <details><summary>실행하려니 경고가 떠요.</summary><p>개인이 만든 프로그램이라 코드 서명이 없어서 처음 한 번 경고가 떠요. 윈도우는 「추가 정보」 → 「실행」, 맥은 앱을 Control+클릭 → 「열기」를 누르면 돼요.</p></details>
+    <details><summary>받은 글은 어디에 저장되나요?</summary><p>「내 문서/포타 보관함」 폴더에 작가 · 시리즈별로 저장돼요. 화면 맨 아래 「보관함 폴더 열기」로 바로 열 수 있어요.</p></details>
+    <details><summary>새 버전은 어떻게 받나요?</summary><p>새 버전이 나오면 프로그램 화면 위쪽에 알려 줘요. 이 페이지에서 새 zip을 받아 원래 폴더에 덮어쓰면 돼요. 받은 글과 설정은 그대로 남아요.</p></details>
+    <details><summary>유료 글도 받을 수 있나요?</summary><p>내 계정으로 구매한 글은 받을 수 있어요. 구매하지 않은 글은 유료 구간 전까지만 받아져요.</p></details>
+    <details><summary>사파리 · 파이어폭스만 써요.</summary><p>로그인 창과 PDF 만들기에 크롬 계열 브라우저가 필요해요. 크롬이나 엣지를 설치해 두면 보관함이 알아서 사용해요.</p></details>
+  </div>
+</section>
+
+<footer><div class="in">
+  <p>포타 보관함은 포스타입과 관계없는 개인 프로그램이에요. 받은 글의 저작권은 각 작가에게 있어요. 개인 소장용으로만 써 주세요.</p>
+  <div class="row"><a href="https://github.com/sobertimez/pota-archive">GitHub</a><a href="https://github.com/sobertimez/pota-archive/releases">모든 버전</a><a href="https://github.com/sobertimez/pota-archive/issues">문의 · 오류 알리기</a></div>
+</div></footer>
+
+<script>
+// 최신 버전의 zip 주소를 GitHub에서 받아 버튼에 넣는다(실패하면 Releases 페이지로)
+fetch('https://api.github.com/repos/sobertimez/pota-archive/releases/latest').then(r => r.ok ? r.json() : Promise.reject())
+  .then(d => {
+    const a = d.assets || [], find = k => a.find(x => x.name.includes(k));
+    const w = find('win64'), m = find('mac');
+    if (w) dlWin.href = w.browser_download_url;
+    if (m) dlMac.href = m.browser_download_url;
+    else { dlMac.textContent = '맥용은 곧 나와요'; dlMac.setAttribute('aria-disabled', 'true'); }
+    const mb = x => x ? ` · ${(x.size / 1048576).toFixed(0)}MB` : '';
+    ver.textContent = `최신 버전 ${(d.tag_name || '').replace(/^v/, '')}${mb(w)} · ${new Date(d.published_at).toLocaleDateString('ko-KR')}`;
+  }).catch(() => { ver.textContent = '버튼을 누르면 GitHub에서 최신 버전을 받을 수 있어요.'; });
+</script>
+</body>
+</html>

@@ -615,7 +615,7 @@ html[data-theme=sheet]{
 
 <div class="modal" id="rules" hidden><div class="sheet-box wide" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
   <div class="mh"><h3 id="rulesTitle">분류 규칙</h3><button class="btn link" onclick="closeModal('rules')">닫기</button></div>
-  <p class="msub">카테고리마다 알아볼 말(CP명 · 멤버 이름 · 태그)을 적어 두면, 새 글의 태그·제목·부제·시리즈명에서 찾아 자동으로 분류해요. 규칙을 고치면 이미 받은 글에도 바로 적용돼요. 직접 분류한 글은 그대로 두어요.</p>
+  <p class="msub">카테고리마다 알아볼 말(CP 명 · 멤버 이름 · 태그)을 적어 두면, 새 글의 태그·제목·부제·시리즈명에서 찾아 자동으로 분류해요. 규칙을 고치면 이미 받은 글에도 바로 적용돼요. 직접 분류한 글은 그대로 두어요.</p>
   <div id="rulesList"></div>
   <div class="inrow"><input id="rNewCat" placeholder="새 카테고리 이름"><button class="btn pill" onclick="addRuleCat()">카테고리 추가</button></div>
   <div class="mlabel" id="sugLabel">아직 규칙에 없는 포스타입 태그 — 누르면 아래에서 고른 카테고리에 더해요</div>
@@ -1032,7 +1032,7 @@ function renderRules(){
     <div class="inrow"><input class="rname" value="${esc(c.name)}" oninput="rl.cats[${i}].name=this.value.trim()" aria-label="카테고리 이름">
       <button class="btn link ${c.arm ? 'danger' : ''}" onclick="delRuleCat(${i})">${c.arm ? '정말 지우기' : '지우기'}</button></div>
     <div class="pick">${c.keywords.map((k, j) => `<span class="tagc on">${esc(k)}<button aria-label="${esc(k)} 빼기" onclick="rl.cats[${i}].keywords.splice(${j},1);renderRules()">✕</button></span>`).join('') || '<span class="msub">알아볼 말이 없어요</span>'}</div>
-    <div class="inrow"><input placeholder="알아볼 말 더하기 — CP명 · 태그 (Enter, 여러 개는 쉼표)" onkeydown="if(event.key==='Enter')addKw(${i},this)"><button class="btn pill" onclick="addKw(${i},this.previousElementSibling)">더하기</button></div>
+    <div class="inrow"><input placeholder="알아볼 말 더하기 — CP 명 · 태그 (Enter, 여러 개는 쉼표)" onkeydown="if(event.key==='Enter')addKw(${i},this)"><button class="btn pill" onclick="addKw(${i},this.previousElementSibling)">더하기</button></div>
     <div class="msub mlabel">멤버 — 활동명이나 본명이 나오면 #활동명 태그를 붙여요</div>
     <div class="pick">${c.members.map((m, j) => `<span class="tagc on" title="${esc(m.aliases.join(', '))}">#${esc(m.name)}${m.aliases.length ? ` <small>${esc(m.aliases.join(' · '))}</small>` : ''}<button aria-label="${esc(m.name)} 빼기" onclick="rl.cats[${i}].members.splice(${j},1);renderRules()">✕</button></span>`).join('') || '<span class="msub">멤버가 없어요</span>'}</div>
     <div class="inrow"><input placeholder="멤버 더하기 — 활동명=본명 (예: 유하=유하람, 여러 명은 쉼표)" onkeydown="if(event.key==='Enter')addMem(${i},this)"><button class="btn pill" onclick="addMem(${i},this.previousElementSibling)">더하기</button></div>
