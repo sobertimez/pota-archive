@@ -45,8 +45,16 @@ def version() -> str:
 
 
 def run(cmd, **kw):
+    """명령 실행. 실패하면 마지막 출력을 GitHub Actions 요약(annotation)에도 남긴다 — 로그인 없이 원인을 볼 수 있게."""
     print("$", " ".join(str(c) for c in cmd), flush=True)
-    subprocess.run(cmd, check=True, **kw)
+    r = subprocess.run(cmd, text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kw)
+    print(r.stdout, end="", flush=True)
+    if r.returncode:
+        if os.environ.get("GITHUB_ACTIONS"):
+            tail = [l for l in r.stdout.splitlines() if l.strip()][-25:]
+            msg = "%0A".join(l.replace("%", "%25").replace("", "") for l in tail)
+            print(f"::error title={Path(str(cmd[0])).name} 실패 (코드 {r.returncode})::{msg}", flush=True)
+        raise subprocess.CalledProcessError(r.returncode, cmd)
 
 
 def build() -> Path:
