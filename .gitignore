@@ -8,3 +8,6 @@ preview/
 __pycache__/
 *.pyc
 build/private_words.txt
+사용법_안내/_demo/
+사용법_안내/_work/
+사용법_안내/
