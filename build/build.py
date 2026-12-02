@@ -31,7 +31,8 @@ MAC = sys.platform == "darwin"
 # 묶음에 있으면 안 되는 것 (이름)
 FORBIDDEN_NAMES = {"cookies.json", "index.json", "rules.json", "settings.json", "server.log",
                    "login-profile", "print-profile", "보관함", "포타 보관함", "_trash", "data"}
-# 묶음 안 글자로 있으면 안 되는 것 (개인 정보 흔적)
+# 이 이름들은 폴더일 때만 문제 — 맥 앱의 실행 파일 이름이 「포타 보관함」이라(Contents/MacOS/포타 보관함) 파일은 통과
+DIR_ONLY = {"login-profile", "print-profile", "보관함", "포타 보관함", "_trash", "data"}
 # 묶음 안 글자로 있으면 안 되는 것 (개인 정보 흔적) — 목록 자체가 개인 정보라 저장소에 올리지 않는
 # build/private_words.txt(한 줄에 하나)에서 읽는다. 없으면(예: GitHub Actions) 이름 검사만 한다.
 _PW = Path(__file__).resolve().parent / "private_words.txt"
@@ -75,7 +76,7 @@ def build() -> Path:
 def check(out: Path):
     bad = []
     for p in out.rglob("*"):
-        if p.name in FORBIDDEN_NAMES:
+        if p.name in FORBIDDEN_NAMES and (p.is_dir() or p.name not in DIR_ONLY):
             bad.append(f"이름: {p.relative_to(out)}")
         elif p.is_file() and p.suffix.lower() in (".py", ".pyc", ".html", ".json", ".txt", ".js", ".pyz", ".toc") or p.name == "base_library.zip":
             data = p.read_bytes()
