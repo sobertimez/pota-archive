@@ -65,7 +65,7 @@ def build() -> Path:
     for f in list(APP.glob("*.py")) + [APP / "index.html"]:
         shutil.copy2(f, src / f.name)
     sep = ":" if os.name != "nt" else ";"
-    name = "포타 보관함" if MAC else "PotaArchive"
+    name = "PotaArchive"   # 맥도 안쪽 이름은 영어 — 한글 실행 파일 이름이면 codesign이 충돌(-11)해서. 앱 폴더 이름만 서명 뒤 한글로
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--name", name,
            "--distpath", str(work / "dist"), "--workpath", str(work / "build"), "--specpath", str(work),
            "--paths", str(src), "--add-data", f"{src / 'index.html'}{sep}.",
@@ -78,22 +78,27 @@ def build() -> Path:
     run(cmd, cwd=work)
     out = work / "dist" / (f"{name}.app" if MAC else name)
     if MAC:
-        mac_finish(out, ver)
+        out = mac_finish(out, ver)
     check(out)
     return out, work, ver
 
 
-def mac_finish(app: Path, ver: str):
-    """맥 앱: Info.plist에 버전을 넣고 무료 서명(ad-hoc)을 붙인다.
-    서명이 아예 없으면 인터넷에서 받은 앱을 최신 macOS가 「손상되었다」며 막는다 → 서명이 있으면 「그래도 열기」로 열 수 있다."""
+def mac_finish(app: Path, ver: str) -> Path:
+    """맥 앱: Info.plist에 버전·보이는 이름을 넣고 무료 서명(ad-hoc)을 붙인 뒤, 앱 폴더 이름을 「포타 보관함.app」으로 바꾼다.
+    서명이 아예 없으면 인터넷에서 받은 앱을 최신 macOS가 「손상되었다」며 막는다 → 서명이 있으면 「그래도 열기」로 열 수 있다.
+    --deep은 쓰지 않는다(안쪽 부품은 PyInstaller가 이미 서명, --deep은 이 앱에서 codesign이 충돌함). 앱 폴더 이름은 서명 대상이 아니라 바꿔도 된다."""
     import plistlib
     pl = app / "Contents" / "Info.plist"
     d = plistlib.loads(pl.read_bytes())
-    d.update({"CFBundleShortVersionString": ver, "CFBundleVersion": ver, "CFBundleDisplayName": "포타 보관함"})
+    d.update({"CFBundleShortVersionString": ver, "CFBundleVersion": ver,
+              "CFBundleName": "포타 보관함", "CFBundleDisplayName": "포타 보관함"})
     pl.write_bytes(plistlib.dumps(d))
-    run(["codesign", "--force", "--deep", "--sign", "-", str(app)])
+    run(["codesign", "--force", "--sign", "-", str(app)])
     run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app)])
     print("맥 앱 서명(ad-hoc) 확인 통과", flush=True)
+    final = app.with_name("포타 보관함.app")
+    app.rename(final)
+    return final
 
 
 def check(out: Path):
