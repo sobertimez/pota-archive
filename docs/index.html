@@ -213,42 +213,18 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
 </div></footer>
 
 <script>
-// 최신 버전의 zip 주소를 GitHub에서 받아 버튼에 넣는다(실패하면 Releases 페이지로)
-fetch('https://api.github.com/repos/sobertimez/pota-archive/releases/latest').then(r => r.ok ? r.json() : Promise.reject())
-  .then(d => {
-    const a = d.assets || [], find = k => a.find(x => x.name.includes(k));
-    const w = find('win64'), m = find('mac');
-    if (w) dlWin.href = w.browser_download_url;
-    if (m) dlMac.href = m.browser_download_url;
+// 최신 버전의 zip 주소를 GitHub에서 받아 버튼에 넣는다. 최신 판에 맥(또는 윈도우) 파일이 없으면 그 파일이 있는 가장 최근 판으로. 실패하면 Releases 페이지로.
+fetch('https://api.github.com/repos/sobertimez/pota-archive/releases?per_page=10').then(r => r.ok ? r.json() : Promise.reject())
+  .then(list => {
+    list = list.filter(x => !x.draft && !x.prerelease);
+    const pick = k => { for (const r of list) { const a = (r.assets || []).find(x => x.name.includes(k)); if (a) return {a, r}; } return null; };
+    const w = pick('win64'), m = pick('mac'), mb = x => ` · ${(x.size / 1048576).toFixed(0)}MB`, v = r => (r.tag_name || '').replace(/^v/, '');
+    if (w) { dlWin.href = w.a.browser_download_url; dlWin.textContent = `윈도우용 받기 · ${v(w.r)}`; }
+    if (m) { dlMac.href = m.a.browser_download_url; dlMac.textContent = `맥용 받기 · ${v(m.r)}`; }
     else { dlMac.textContent = '맥용은 곧 나와요'; dlMac.setAttribute('aria-disabled', 'true'); }
-    const mb = x => x ? ` · ${(x.size / 1048576).toFixed(0)}MB` : '';
-    ver.textContent = `최신 버전 ${(d.tag_name || '').replace(/^v/, '')}${mb(w)} · ${new Date(d.published_at).toLocaleDateString('ko-KR')}`;
+    const top = list[0];
+    ver.textContent = top ? `최신 버전 ${v(top)} · ${new Date(top.published_at).toLocaleDateString('ko-KR')}${w ? ' · 윈도우' + mb(w.a) : ''}${m ? ' · 맥' + mb(m.a) : ''}` : '';
   }).catch(() => { ver.textContent = '버튼을 누르면 GitHub에서 최신 버전을 받을 수 있어요.'; });
-// 사용법 카드: 스크롤에 맞춰 한 장씩 아래에서 올라와 쌓인다(앞 카드는 살짝 작아지고 흐려짐)
-(() => {
-  const st = document.querySelector('.stack'); if (!st || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ds = [...st.querySelectorAll('.dk')], dots = [...st.querySelectorAll('.dots i')], N = ds.length;
-  let raf = 0;
-  const draw = () => {
-    raf = 0;
-    const r = st.getBoundingClientRect(), span = r.height - innerHeight;
-    const p = Math.min(Math.max(-r.top / span, 0), 1) * (N - 1);     // 0 … N-1
-    ds.forEach((d, i) => {
-      const t = p - i + 1;                                             // 0 → 들어오기 시작, 1 → 자리
-      if (i === 0 || t >= 1) {
-        const k = Math.min(p - i, 3);                                  // 뒤로 쌓인 정도
-        d.style.transform = k > 0 ? `translateY(${-k * 14}px) scale(${1 - k * .04})` : 'none';
-        d.style.filter = k > 0 ? `brightness(${1 - k * .06})` : '';
-      } else {
-        const e = Math.max(t, 0), ease = 1 - Math.pow(1 - e, 3);
-        d.style.transform = `translateY(${(1 - ease) * 110}vh)`; d.style.filter = '';
-      }
-    });
-    const cur = Math.round(p); dots.forEach((x, i) => x.classList.toggle('on', i === cur));
-  };
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(draw); }, {passive: true});
-  addEventListener('resize', draw); draw();
-})();
 </script>
 </body>
 </html>
