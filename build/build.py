@@ -52,7 +52,7 @@ def run(cmd, **kw):
     if r.returncode:
         if os.environ.get("GITHUB_ACTIONS"):
             tail = [l for l in r.stdout.splitlines() if l.strip()][-25:]
-            msg = "%0A".join(l.replace("%", "%25").replace("", "") for l in tail)
+            msg = "%0A".join(l.replace("%", "%25").replace(chr(13), "") for l in tail)
             print(f"::error title={Path(str(cmd[0])).name} 실패 (코드 {r.returncode})::{msg}", flush=True)
         raise subprocess.CalledProcessError(r.returncode, cmd)
 
