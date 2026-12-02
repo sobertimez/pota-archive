@@ -1,0 +1,141 @@
+"""포타 보관함 빌드 — 각자 PC에서 쓰는 프로그램으로 묶기.
+
+    python build/build.py            (윈도우에서 → 윈도우용 zip / 맥에서 → 맥용 zip)
+
+하는 일
+  1. app/ 의 .py · index.html만 깨끗한 임시 폴더로 복사 (내 data·보관함·로그는 처음부터 안 들어감)
+  2. PyInstaller로 묶기 (onedir) — 윈도우: PotaArchive.exe(검은 창 = 서버), 맥: 포타 보관함.app
+  3. 묶음 검사: 개인 데이터(로그인 쿠키·색인·규칙·설정·로그·보관함·로그인 프로필)가 들어 있으면 실패
+  4. release/PotaArchive-<버전>-<win64|mac>.zip + release/version.json 만들기
+
+업데이트할 때: app/version.py의 VERSION을 올리고 다시 실행 → release/의 zip과 version.json을 다운로드 페이지에 올린다.
+PyInstaller는 다른 OS용으로 못 묶는다 → 맥용은 맥에서(또는 GitHub Actions의 macOS에서) 이 스크립트를 돌린다.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / "app"
+RELEASE = ROOT / "release"
+MAC = sys.platform == "darwin"
+
+# 묶음에 있으면 안 되는 것 (이름)
+FORBIDDEN_NAMES = {"cookies.json", "index.json", "rules.json", "settings.json", "server.log",
+                   "login-profile", "print-profile", "보관함", "포타 보관함", "_trash", "data"}
+# 묶음 안 글자로 있으면 안 되는 것 (개인 정보 흔적)
+# 묶음 안 글자로 있으면 안 되는 것 (개인 정보 흔적) — 목록 자체가 개인 정보라 저장소에 올리지 않는
+# build/private_words.txt(한 줄에 하나)에서 읽는다. 없으면(예: GitHub Actions) 이름 검사만 한다.
+_PW = Path(__file__).resolve().parent / "private_words.txt"
+FORBIDDEN_TEXT = [w.strip().encode() for w in (_PW.read_text("utf-8").splitlines() if _PW.exists() else []) if w.strip()]
+
+
+def version() -> str:
+    m = re.search(r'VERSION\s*=\s*"([^"]+)"', (APP / "version.py").read_text("utf-8"))
+    return m.group(1)
+
+
+def run(cmd, **kw):
+    print("$", " ".join(str(c) for c in cmd), flush=True)
+    subprocess.run(cmd, check=True, **kw)
+
+
+def build() -> Path:
+    ver = version()
+    work = Path(tempfile.mkdtemp(prefix="pota_build_"))
+    src = work / "src"
+    src.mkdir()
+    for f in list(APP.glob("*.py")) + [APP / "index.html"]:
+        shutil.copy2(f, src / f.name)
+    sep = ":" if os.name != "nt" else ";"
+    name = "포타 보관함" if MAC else "PotaArchive"
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--name", name,
+           "--distpath", str(work / "dist"), "--workpath", str(work / "build"), "--specpath", str(work),
+           "--paths", str(src), "--add-data", f"{src / 'index.html'}{sep}.",
+           "--hidden-import", "lxml.etree", "--hidden-import", "lxml.html", "--hidden-import", "websocket",
+           "--exclude-module", "playwright", "--exclude-module", "tkinter", "--exclude-module", "matplotlib",
+           "--exclude-module", "numpy", "--exclude-module", "PIL",
+           ("--windowed" if MAC else "--console"), str(src / "server.py")]
+    if MAC:
+        cmd[cmd.index("--onedir") + 1:cmd.index("--onedir") + 1] = ["--osx-bundle-identifier", "local.pota.archive"]
+    run(cmd, cwd=work)
+    out = work / "dist" / (f"{name}.app" if MAC else name)
+    check(out)
+    return out, work, ver
+
+
+def check(out: Path):
+    bad = []
+    for p in out.rglob("*"):
+        if p.name in FORBIDDEN_NAMES:
+            bad.append(f"이름: {p.relative_to(out)}")
+        elif p.is_file() and p.suffix.lower() in (".py", ".pyc", ".html", ".json", ".txt", ".js", ".pyz", ".toc") or p.name == "base_library.zip":
+            data = p.read_bytes()
+            for w in FORBIDDEN_TEXT:
+                if w in data:
+                    bad.append(f"글자 {w.decode()!r}: {p.relative_to(out)}")
+    if bad:
+        raise SystemExit("개인 데이터가 묶음에 들어 있어요 — 빌드 중단\n  " + "\n  ".join(bad[:20]))
+    print("검사 통과: 개인 데이터 없음", flush=True)
+
+
+README = """포타 보관함 {ver}
+
+[윈도우]
+1. 이 폴더를 원하는 곳(예: 내 문서)에 두고 PotaArchive.exe를 실행하세요.
+   처음엔 「Windows의 PC 보호」가 뜰 수 있어요 → 「추가 정보」 → 「실행」.
+2. 검은 창(서버)과 함께 브라우저에 포타 보관함 화면이 열려요. 검은 창을 닫으면 꺼져요.
+
+[맥]
+1. 「포타 보관함.app」을 응용 프로그램 폴더로 옮기고 실행하세요.
+   처음엔 「확인되지 않은 개발자」 경고가 떠요 → 앱을 Control+클릭 → 「열기」.
+2. 브라우저에 화면이 열려요. 끌 때는 화면 맨 아래 「프로그램 끄기」.
+
+[알아 두기]
+- 로그인·PDF에 크롬 계열 브라우저(엣지·크롬·웨일 등)가 필요해요. 사파리·파이어폭스만 있으면 크롬을 설치해 주세요.
+- 받은 글: 내 문서/포타 보관함 · 로그인·설정: 윈도우 %LOCALAPPDATA%/PotaArchive, 맥 ~/Library/Application Support/PotaArchive
+  새 버전으로 바꿔도 이 두 곳은 그대로 남아요.
+- 로그인 정보와 받은 글은 이 컴퓨터에만 저장되고 어디로도 보내지 않아요.
+- 개인 소장용이에요. 받은 글을 다시 퍼뜨리지 말아 주세요. 구매하지 않은 유료 글은 받을 수 없어요.
+"""
+
+
+def package(out: Path, ver: str) -> Path:
+    RELEASE.mkdir(exist_ok=True)
+    tag = "mac" if MAC else "win64"
+    zpath = RELEASE / f"PotaArchive-{ver}-{tag}.zip"
+    top = "포타 보관함"
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{top}/읽어 주세요.txt", README.format(ver=ver))
+        for p in out.rglob("*"):
+            arc = f"{top}/{out.name}/{p.relative_to(out).as_posix()}" if MAC else f"{top}/{p.relative_to(out).as_posix()}"
+            if p.is_symlink() and MAC:  # 맥 .app 안 심볼릭 링크 보존
+                zi = zipfile.ZipInfo(arc)
+                zi.external_attr = 0o120777 << 16
+                z.writestr(zi, os.readlink(p))
+            elif p.is_file():
+                z.write(p, arc)
+    vj = RELEASE / "version.json"
+    info = json.loads(vj.read_text("utf-8")) if vj.exists() else {}
+    info.update({"version": ver, "notes": info.get("notes", "") if info.get("version") == ver else "",
+                 "url": info.get("url", ""), tag.replace("64", ""): f"{zpath.name}"})
+    vj.write_text(json.dumps(info, ensure_ascii=False, indent=1), "utf-8")
+    print(f"만들었어요: {zpath} ({zpath.stat().st_size / 1048576:.1f}MB)\n           {vj}", flush=True)
+    return zpath
+
+
+if __name__ == "__main__":
+    out, work, ver = build()
+    package(out, ver)
+    if "--keep" not in sys.argv:
+        shutil.rmtree(work, ignore_errors=True)
+    else:
+        print("임시 빌드 폴더:", out)

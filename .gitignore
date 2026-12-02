@@ -1,0 +1,10 @@
+# 개인 데이터 — 절대 올리지 않기
+data/
+보관함/
+release/
+CLAUDE.md
+preview/
+*.bat
+__pycache__/
+*.pyc
+build/private_words.txt
