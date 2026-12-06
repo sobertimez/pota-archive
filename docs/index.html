@@ -101,12 +101,13 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
 .upd .media h4{font-size:15px;font-weight:600;color:var(--muted);margin:22px 0 12px}
 .upd .media .video{margin:0;max-width:none}
 .sc{display:grid;grid-template-columns:1.35fr 1fr;gap:32px;align-items:center;margin:8px 0 40px}
-.sc.rev{grid-template-columns:1fr 1.35fr}.sc.rev .tx{order:-1}
+.sc.rev{grid-template-columns:1fr 1.35fr}
+.sc .shot.phone{width:280px;justify-self:center;border:9px solid #1d1d1f;border-radius:40px;overflow:hidden;background:#fff}.sc.rev .tx{order:-1}
 .sc .shot{margin:0;max-width:none;border-radius:14px}.sc .shot .bar{height:22px}.sc .shot .bar i{width:9px;height:9px}
 .sc .e{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:6px}
 .sc h3{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
 .sc p{font-size:16px;color:var(--muted);margin-top:10px}
-@media (max-width:833px){.sc,.sc.rev{grid-template-columns:1fr;gap:18px}.sc.rev .tx{order:0}.sc h3{font-size:24px}}
+@media (max-width:833px){.sc .shot.phone{width:230px}.sc,.sc.rev{grid-template-columns:1fr;gap:18px}.sc.rev .tx{order:0}.sc h3{font-size:24px}}
 .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch}
 .strip button{flex:none;width:200px;border:none;padding:0;background:none;cursor:zoom-in;scroll-snap-align:start;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);transition:transform .15s}
 .strip button:hover{transform:translateY(-3px)}
@@ -235,7 +236,23 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
   <p class="sub">판이 바뀔 때마다 여기에 남겨요. 새 기능은 카드와 영상으로 볼 수 있어요.</p>
   <div class="upd">
     <!-- 새 판은 맨 위에 추가: 최신 판만 open, 나머지는 class="old" -->
-    <details open><summary><span class="v">1.0.5</span><span class="d">2026.12.07</span><b>내보내기 · 서재 거르기 · 읽은 위치 PC 저장</b></summary><div class="body">
+    <details open><summary><span class="v">1.0.6</span><span class="d">2026.12.07</span><b>휴대폰에서 열기 · 읽던 작품만 펼치기</b></summary><div class="body">
+      <ul>
+        <li>같은 와이파이의 휴대폰으로 보관함을 열어요. 침대에 누워서도, 앉아서도 편하게 읽고 메모 · 밑줄을 남겨요.</li>
+        <li>PC 화면 맨 아래 「휴대폰에서 열기」에서 QR을 찍거나 6자리 숫자를 넣으면 연결돼요. 기록은 PC에 저장돼요.</li>
+        <li>휴대폰에선 읽기 · 메모 · 밑줄 · 후기만 돼요. 받기 · 삭제는 PC에서 해요.</li>
+        <li>목록을 켜면 마지막으로 읽은 작품만 펼쳐져요. 찾기 · 거르기 중엔 맞는 작품이 모두 펼쳐져요.</li>
+      </ul>
+      <div class="media">
+        <h4>한눈에 보기</h4>
+        <div class="sc"><div class="shot phone"><img src="updates/1.0.6/s_phone.jpg" alt="휴대폰에서 열기 화면" loading="lazy"></div><div class="tx"><div class="e">휴대폰에서 열기</div><h3>침대에 누워서도,<br>앉아서도 편하게.</h3><p>PC는 켜 둔 채, 같은 와이파이의 휴대폰으로 읽고 메모 · 밑줄을 남겨요.</p></div></div>
+        <div class="sc rev"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.6/s_qr.jpg" alt="연결 화면" loading="lazy"></div><div class="tx"><div class="e">연결</div><h3>QR 한 번이면<br>연결돼요.</h3><p>PC 화면 맨 아래 「휴대폰에서 열기」 → 「켜기」. 다음부턴 바로 열려요.</p></div></div>
+        <div class="sc"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.6/s_fold.jpg" alt="목록 화면" loading="lazy"></div><div class="tx"><div class="e">목록</div><h3>읽던 작품만<br>펼쳐요.</h3><p>켤 때마다 다 펼쳐지지 않고, 마지막으로 읽은 작품 하나만 열려 있어요.</p></div></div>
+        <h4>카드 뉴스 · 눌러서 크게 보기</h4>
+        <div class="strip"><button type="button" data-lb="updates/1.0.6/00.jpg" aria-label="새 기능 표지 — 누워서도, 앉아서도 크게 보기"><img src="updates/1.0.6/00.jpg" alt="새 기능 표지 — 누워서도, 앉아서도" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.6/01.jpg" aria-label="PC에서 켜기 크게 보기"><img src="updates/1.0.6/01.jpg" alt="PC에서 켜기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.6/02.jpg" aria-label="휴대폰으로 연결 크게 보기"><img src="updates/1.0.6/02.jpg" alt="휴대폰으로 연결" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.6/03.jpg" aria-label="누워서 읽기 크게 보기"><img src="updates/1.0.6/03.jpg" alt="누워서 읽기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.6/04.jpg" aria-label="읽던 작품만 펼쳐요 크게 보기"><img src="updates/1.0.6/04.jpg" alt="읽던 작품만 펼쳐요" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.6/05.jpg" aria-label="업데이트하는 법 크게 보기"><img src="updates/1.0.6/05.jpg" alt="업데이트하는 법" width="1080" height="1350" loading="lazy"></button></div>
+      </div>
+    </div></details>
+    <details class="old"><summary><span class="v">1.0.5</span><span class="d">2026.12.07</span><b>내보내기 · 서재 거르기 · 읽은 위치 PC 저장</b></summary><div class="body">
       <ul>
         <li>읽은 위치를 PC에 저장해요. 브라우저를 바꾸거나 기록을 지워도 그대로예요.</li>
         <li>서재를 읽는 중 · 다 읽음 · 안 읽음 · 후기 있음 · 밑줄 있음으로 거르고, 최근순 · 제목순 · 발행순 · 밑줄 많은 순으로 정렬해요.</li>
