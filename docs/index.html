@@ -100,6 +100,13 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
 .upd .media{margin-top:24px}
 .upd .media h4{font-size:15px;font-weight:600;color:var(--muted);margin:22px 0 12px}
 .upd .media .video{margin:0;max-width:none}
+.sc{display:grid;grid-template-columns:1.35fr 1fr;gap:32px;align-items:center;margin:8px 0 40px}
+.sc.rev{grid-template-columns:1fr 1.35fr}.sc.rev .tx{order:-1}
+.sc .shot{margin:0;max-width:none;border-radius:14px}.sc .shot .bar{height:22px}.sc .shot .bar i{width:9px;height:9px}
+.sc .e{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.sc h3{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.sc p{font-size:16px;color:var(--muted);margin-top:10px}
+@media (max-width:833px){.sc,.sc.rev{grid-template-columns:1fr;gap:18px}.sc.rev .tx{order:0}.sc h3{font-size:24px}}
 .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch}
 .strip button{flex:none;width:200px;border:none;padding:0;background:none;cursor:zoom-in;scroll-snap-align:start;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);transition:transform .15s}
 .strip button:hover{transform:translateY(-3px)}
@@ -238,10 +245,17 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
         <li>메모 · 밑줄 · 후기 · 읽은 위치를 백업 파일로 저장하고, 다른 PC에서 불러와 합칠 수 있어요.</li>
       </ul>
       <div class="media">
-        <h4>1.0.4 ~ 1.0.5 새 기능 영상</h4>
-        <div class="video"><video src="updates/1.0.5/video.mp4" poster="updates/1.0.5/poster.jpg" controls preload="none" playsinline></video></div>
+        <h4>한눈에 보기</h4>
+        <div class="sc"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.5/s_memo.jpg" alt="메모 화면" loading="lazy"></div><div class="tx"><div class="e">메모</div><h3>제목을 누르면<br>메모 칸이 열려요.</h3><p>글 제목엔 그 편 메모, 시리즈 제목엔 작품 한 줄 감상.</p></div></div>
+        <div class="sc rev"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.5/s_shelf.jpg" alt="서재 화면" loading="lazy"></div><div class="tx"><div class="e">서재</div><h3>작품마다 한 장씩,<br>책장처럼.</h3><p>제목 · 발행 · 글쓴이와 감상, 읽은 정도와 모은 문장을 한눈에.</p></div></div>
+        <div class="sc"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.5/s_hl.jpg" alt="밑줄 화면" loading="lazy"></div><div class="tx"><div class="e">밑줄</div><h3>마음에 남는 문장에<br>밑줄을 그어요.</h3><p>읽다가 드래그하면 끝. 다시 열어도 그대로 남아요.</p></div></div>
+        <div class="sc rev"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.5/s_rev.jpg" alt="후기 화면" loading="lazy"></div><div class="tx"><div class="e">후기</div><h3>모은 문장으로<br>후기를 써요.</h3><p>「후기에 넣기」로 인용하고, 글자 색 · 형광펜 같은 서식도 넣어요.</p></div></div>
+        <div class="sc"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.5/s_card.jpg" alt="문장 카드 화면" loading="lazy"></div><div class="tx"><div class="e">문장 카드</div><h3>문장 하나를<br>이미지 한 장으로.</h3><p>정사각형 · 세로, 밝게 · 어둡게 골라 PNG로 저장해요.</p></div></div>
+        <div class="sc rev"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="updates/1.0.5/s_exp.jpg" alt="내보내기 화면" loading="lazy"></div><div class="tx"><div class="e">내보내기</div><h3>감상도, 밑줄 넣은 책도<br>내보내요.</h3><p>텍스트 · 마크다운 파일, 형광펜을 칠한 EPUB · PDF.</p></div></div>
         <h4>카드 뉴스 · 눌러서 크게 보기</h4>
         <div class="strip"><button type="button" data-lb="updates/1.0.5/00.jpg" aria-label="새 기능 표지 — 읽고, 긋고, 남기기 크게 보기"><img src="updates/1.0.5/00.jpg" alt="새 기능 표지 — 읽고, 긋고, 남기기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/01.jpg" aria-label="제목을 누르면 메모 크게 보기"><img src="updates/1.0.5/01.jpg" alt="제목을 누르면 메모" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/02.jpg" aria-label="서재로 보기 크게 보기"><img src="updates/1.0.5/02.jpg" alt="서재로 보기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/03.jpg" aria-label="거르기 · 정렬 크게 보기"><img src="updates/1.0.5/03.jpg" alt="거르기 · 정렬" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/04.jpg" aria-label="문장에 밑줄 긋기 크게 보기"><img src="updates/1.0.5/04.jpg" alt="문장에 밑줄 긋기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/05.jpg" aria-label="모은 문장 보기 크게 보기"><img src="updates/1.0.5/05.jpg" alt="모은 문장 보기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/06.jpg" aria-label="후기 쓰기 크게 보기"><img src="updates/1.0.5/06.jpg" alt="후기 쓰기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/07.jpg" aria-label="감상 내보내기 크게 보기"><img src="updates/1.0.5/07.jpg" alt="감상 내보내기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/08.jpg" aria-label="문장 카드 크게 보기"><img src="updates/1.0.5/08.jpg" alt="문장 카드" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/09.jpg" aria-label="백업 · 읽은 위치 크게 보기"><img src="updates/1.0.5/09.jpg" alt="백업 · 읽은 위치" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/10.jpg" aria-label="업데이트하는 법 크게 보기"><img src="updates/1.0.5/10.jpg" alt="업데이트하는 법" width="1080" height="1350" loading="lazy"></button></div>
+        <h4>영상으로 보기 · 1분 22초</h4>
+        <div class="video"><video src="updates/1.0.5/video.mp4" poster="updates/1.0.5/poster.jpg" controls preload="none" playsinline></video></div>
       </div>
     </div></details>
     <details class="old"><summary><span class="v">1.0.4</span><span class="d">2026.12.07</span><b>메모 · 밑줄 · 서재 · 후기</b></summary><div class="body"><ul>
