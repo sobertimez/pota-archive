@@ -51,10 +51,16 @@ class Printer:
     """PDF = 크롬 계열 브라우저(엣지 우선)를 헤드리스로 띄워 --print-to-pdf (Playwright 없이 → 빌드가 가벼움).
     여백·A4는 PAGE_CSS의 @page. 사용자가 브라우저를 켜 둬도 되도록 전용 프로필(data/print-profile)을 쓴다."""
 
+    _lock = threading.Lock()  # 같은 인쇄 프로필을 쓰므로 작업 줄 인쇄와 밑줄 PDF가 겹치지 않게
+
     def __init__(self):
         self.exe = None
 
     def __call__(self, html_path: Path, pdf_path: Path):
+        with Printer._lock:
+            self._print(html_path, pdf_path)
+
+    def _print(self, html_path: Path, pdf_path: Path):
         import subprocess
         if self.exe is None:
             self.exe = browser.print_exe()
@@ -596,6 +602,33 @@ def edit_posts(ids, fn):
     return out
 
 
+HL_PRINTER = Printer()
+
+
+def make_hl_pdf(pid: int) -> tuple[Path, int]:
+    """밑줄을 칠한 PDF를 글 폴더에 「<제목> (밑줄).pdf」로 만든다. 원래 PDF는 그대로."""
+    e = pt.load_index()["posts"].get(str(pid))
+    if not e or not e.get("folder"):
+        raise ValueError("받아 둔 글이 없어요")
+    hls = (extras.load_notes().get(f"p{pid}") or {}).get("hl") or []
+    if not hls:
+        raise ValueError("이 글엔 밑줄이 없어요")
+    folder = pt.LIB / e["folder"]
+    hp = folder / f"{e['base']}.html"
+    if not hp.exists():
+        raise ValueError("HTML 파일이 없어요")
+    doc, n = extras.hl_html(hp, hls)
+    tmp = folder / "_hl_print.html"  # 그림 경로(images/…)가 맞도록 같은 폴더에
+    tmp.write_text(doc, "utf-8")
+    out = folder / f"{e['base']} (밑줄).pdf"
+    try:
+        HL_PRINTER(tmp, out)
+    finally:
+        tmp.unlink(missing_ok=True)
+    log(f"밑줄 PDF 만듦 「{e['title']}」 밑줄 {n}/{len(hls)}개")
+    return out, n
+
+
 # ───────────────────────── HTTP ─────────────────────────
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -629,6 +662,10 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, extras.load_settings())
         if path == "/api/notes":
             return self.send(200, extras.load_notes())
+        if path == "/api/reading":
+            return self.send(200, extras.load_reading())
+        if path == "/api/backup":
+            return self.send(200, extras.backup())
         if path == "/api/about":
             return self.send(200, {"version": version.VERSION, "data": str(pt.DATA), "lib": str(pt.LIB),
                                    "update": state.get("update"), "frozen": pt.FROZEN,
@@ -637,9 +674,10 @@ class H(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
             return self.send(200, {"hits": extras.search(q)})
         if path == "/api/epub":
-            sid = parse_qs(urlparse(self.path).query).get("series", [""])[0]
+            qs = parse_qs(urlparse(self.path).query)
+            sid = qs.get("series", [""])[0]
             try:
-                f = extras.build_epub(int(sid))
+                f = extras.build_epub(int(sid), hl=qs.get("hl", [""])[0] == "1")
             except (ValueError, KeyError) as ex:
                 return self.send(400, {"error": str(ex)})
             data = f.read_bytes()
@@ -782,6 +820,20 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/check":
             ok = auto_check("지금")
             return self.send(200 if ok else 409, {"ok": ok, "error": "" if ok else "로그인해야 확인할 수 있어요"})
+        if path == "/api/reading":
+            extras.save_reading(d.get("items") or {})
+            return self.send(200, {"ok": True})
+        if path == "/api/backup/import":
+            try:
+                return self.send(200, {"ok": True, "added": extras.import_backup(d)})
+            except ValueError as ex:
+                return self.send(400, {"error": str(ex)})
+        if path == "/api/pdf-hl":
+            try:
+                f, n = make_hl_pdf(int(d.get("id") or 0))
+            except (ValueError, RuntimeError) as ex:
+                return self.send(400, {"error": str(ex)})
+            return self.send(200, {"ok": True, "name": f.name, "marked": n})
         if path == "/api/notes":
             try:
                 return self.send(200, {"ok": True, "note": extras.save_note(d.get("key", ""), d.get("patch") or {})})

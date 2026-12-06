@@ -149,7 +149,7 @@ textarea::placeholder{color:#a1a1a6}
 .sugrow{margin-bottom:8px}
 .sugrow select{height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;padding:0 8px;font:inherit;font-size:14px}
 [hidden].mlabel,.sugrow select[hidden]{display:none}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:rgba(29,29,31,.92);color:#fff;border-radius:12px;padding:12px 18px;font-size:14px;letter-spacing:-.224px;max-width:min(640px,calc(100% - 32px));box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;background:rgba(29,29,31,.92);color:#fff;border-radius:12px;padding:12px 18px;font-size:14px;letter-spacing:-.224px;max-width:min(640px,calc(100% - 32px));box-shadow:0 8px 30px rgba(0,0,0,.2)}
 .toast[hidden]{display:none}
 .ink{display:none}
 .upd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#e8f1fd;color:#0b4f9c;border-radius:14px;padding:12px 18px;margin-bottom:16px;font-size:14px}
@@ -351,7 +351,7 @@ html[data-theme=sheet] .ink{display:flex;gap:6px;align-items:center;margin-left:
 .work[hidden]{display:none}
 .wbar{position:sticky;top:0;z-index:3;height:52px;background:rgba(245,245,247,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
 .wbar-in{max-width:1180px;height:100%;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:10px}
-.wbar-in b{font:600 17px/1 var(--display);margin-left:auto;margin-right:auto;transform:translateX(-30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.wbar-in b{font:600 17px/1 var(--display);margin-left:auto;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .work-in{max-width:1180px;margin:0 auto;padding:32px 22px 120px}
 .work .sp-l{position:sticky;top:84px}
 .sp-l .oneb{margin:0 0 20px}
@@ -385,6 +385,34 @@ html[data-theme=sheet] .ink{display:flex;gap:6px;align-items:center;margin-left:
 .rte-ed blockquote,.rich blockquote{margin:.5em 0;padding:.15em 0 .15em 14px;border-left:3px solid var(--blue);color:var(--ink80)}
 .rte-ed ul,.rich ul,.rte-ed ol,.rich ol{margin:.3em 0;padding-left:1.4em}
 .sp-rev.rich{white-space:normal}
+/* 서재 거르기 · 정렬 */
+.shelf-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:28px 0 -14px}
+.sfseg{display:flex;flex-wrap:wrap;background:#e8e8ed;border-radius:9999px;padding:3px}
+.sfseg .vbtn{border:none;background:none;padding:6px 13px;border-radius:9999px;font-size:13px;letter-spacing:-.12px;color:var(--ink80)}
+.sfseg .vbtn.on{background:var(--canvas);color:var(--ink);font-weight:600}
+.sfseg .vbtn i{font-style:normal;color:var(--muted);font-weight:400;margin-left:1px}
+.sfsort{height:34px;border:1px solid rgba(0,0,0,.1);border-radius:9999px;background:var(--canvas);font:inherit;font-size:13px;padding:0 12px;color:var(--ink80)}
+.sf-r{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+/* 작품 화면 내보내기 메뉴 */
+.wexp{position:relative;flex:none}
+.expm{position:absolute;right:0;top:calc(100% + 8px);z-index:6;width:260px;background:var(--canvas);border:1px solid var(--hairline);border-radius:14px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.expm[hidden]{display:none}
+.expm .ex-h{font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px 4px}
+.expm button,.expm a{display:block;width:100%;text-align:left;border:none;background:none;border-radius:9px;padding:9px 10px;font-size:15px;letter-spacing:-.224px;color:var(--ink);text-decoration:none}
+.expm button:hover,.expm a:hover{background:var(--parchment)}
+.expm button:disabled{color:#c7c7cc;background:none;cursor:default}
+.expm .ex-n{margin:4px 10px 6px;font-size:12px;line-height:1.5;color:var(--muted)}
+/* 문장 카드 */
+#cardM{z-index:90}
+.card-opts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 14px}
+.card-opts .seg{display:flex;background:#e8e8ed;border-radius:9999px;padding:3px}
+.card-opts .vbtn{border:none;background:none;padding:6px 14px;border-radius:9999px;font-size:14px;color:var(--ink80)}
+.card-opts .vbtn.on{background:var(--canvas);color:var(--ink);font-weight:600}
+.card-chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink80)}
+.card-prev{background:var(--parchment);border-radius:14px;padding:18px;display:grid;place-items:center}
+.card-prev canvas{width:auto;max-width:100%;max-height:56vh;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+@media (max-width:734px){ .sf-r{margin-left:0} }
+
 /* 읽기 화면 밑줄 막대 */
 .hlbar{position:fixed;z-index:80;transform:translateX(-50%);display:flex;gap:2px;background:#1d1d1f;border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .hlbar[hidden],.hlnote[hidden]{display:none}
@@ -480,10 +508,6 @@ html[data-theme=neo]{
 [data-theme=neo] .c0{background:var(--n-lime)} [data-theme=neo] .c1{background:var(--n-orange)}
 [data-theme=neo] .c2{background:var(--n-teal)} [data-theme=neo] .c3{background:var(--n-coral)}
 /* 흐르는 띠 */
-[data-theme=neo] .marquee{display:block;background:var(--n-lime);border-bottom:var(--n-line);overflow:hidden;white-space:nowrap}
-[data-theme=neo] .marquee span{display:inline-block;padding:16px 0;font:400 26px/1 var(--n-display);animation:mq 38s linear infinite}
-@keyframes mq{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){[data-theme=neo] .marquee span{animation:none}}
 /* 본문 */
 [data-theme=neo] .wrap{max-width:1180px;padding:56px 28px 100px}
 [data-theme=neo] .progress{background:var(--n-sand);border:var(--n-line);border-radius:12px;box-shadow:var(--n-shadow)}
@@ -726,7 +750,6 @@ html[data-theme=sheet]{
   <div class="stat c3"><div class="mono">04 · 그림</div><div class="big" data-s="imgs">0장</div><div class="rule"></div><div class="mono">IMAGES</div></div>
 </div>
 </div></section>
-<div class="marquee only-neo" aria-hidden="true"><span>TXT로 남기고 • HTML로 읽고 • PDF로 간직하고 • 시리즈는 순서대로 • 새 편만 쏙 • TXT로 남기고 • HTML로 읽고 • PDF로 간직하고 • 시리즈는 순서대로 • 새 편만 쏙 •&nbsp;</span></div>
 
 <div class="wrap">
   <div class="upd" id="upd" hidden></div>
@@ -803,10 +826,21 @@ html[data-theme=sheet]{
   <iframe id="rFrame" title="본문"></iframe>
 </div>
 <div class="work" id="work" hidden role="dialog" aria-modal="true" aria-label="작품">
-  <div class="wbar"><div class="wbar-in"><button class="btn link" id="wBack" onclick="closeWork()">‹ 서재</button><b id="wTitle"></b></div></div>
+  <div class="wbar"><div class="wbar-in"><button class="btn link" id="wBack" onclick="closeWork()">‹ 서재</button><b id="wTitle"></b>
+    <div class="wexp"><button class="btn link" onclick="toggleExp(event)" aria-haspopup="true">내보내기</button><div class="expm" id="expm" hidden></div></div></div></div>
   <div class="work-in" id="workIn"></div>
 </div>
 <div class="hlbar" id="hlbar" hidden></div>
+<input type="file" id="bkFile" accept=".json,application/json" hidden onchange="backupLoad(this)">
+<div class="modal" id="cardM" hidden><div class="sheet-box wide" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div class="mh"><h3 id="cardTitle">문장 카드</h3><button class="btn link" onclick="closeModal('cardM')">닫기</button></div>
+  <div class="card-opts"><div class="seg" id="cardSize"><button class="vbtn on" data-v="sq">정사각형</button><button class="vbtn" data-v="tall">세로</button></div>
+    <div class="seg" id="cardTone"><button class="vbtn on" data-v="light">밝게</button><button class="vbtn" data-v="dark">어둡게</button></div>
+    <label class="card-chk"><input type="checkbox" id="cardAuthor" checked> 글쓴이 표시</label></div>
+  <div class="card-prev"><canvas id="cardC" width="1080" height="1080"></canvas></div>
+  <p class="msub" id="cardNote"></p>
+  <div class="mfoot"><span class="msub">원문 문장이라 짧게, 개인 소장·추천 용도로만 써 주세요.</span><button class="btn primary" onclick="saveCard()">이미지로 저장</button></div>
+</div></div>
 <div class="hlnote" id="hlnote" hidden><p class="qq" id="hlnQ"></p><textarea id="hlnT" placeholder="이 문장에서 든 생각"></textarea>
   <div><button class="btn link" onclick="$('#hlnote').hidden=true">취소</button><button class="btn pill" onclick="saveHlNote()">저장</button></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -994,6 +1028,26 @@ function bodySearch(){
 }
 // ── 읽기 ──
 const READ = JSON.parse(localStorage.ptRead || '{}');
+// 읽은 위치는 PC(data/reading.json)에 저장 — 브라우저에만 두면 브라우저를 바꾸거나 기록을 지울 때 사라짐 (2026-12-07)
+const readQ = {}; let readT;
+function flushRead(beacon){
+  clearTimeout(readT);
+  const items = {...readQ}; if (!Object.keys(items).length) return;
+  for (const k in readQ) delete readQ[k];
+  if (beacon && navigator.sendBeacon) navigator.sendBeacon('/api/reading', new Blob([JSON.stringify({items})], {type: 'application/json'}));
+  else api('/api/reading', {items}).catch(() => Object.assign(readQ, items));
+}
+function saveRead(id){ readQ[id] = READ[id]; clearTimeout(readT); readT = setTimeout(flushRead, 1500); }
+addEventListener('pagehide', () => flushRead(true));
+async function loadReading(){
+  try {
+    const srv = await api('/api/reading'), up = {};
+    for (const [k, v] of Object.entries(READ)) if (!srv[k] || (v.t || 0) > (srv[k].t || 0)) up[k] = v;   // 브라우저에만 있던 기록은 PC로 옮김
+    for (const [k, v] of Object.entries(srv)) if (!READ[k] || (v.t || 0) > (READ[k].t || 0)) READ[k] = v;
+    localStorage.ptRead = JSON.stringify(READ);
+    if (Object.keys(up).length) await api('/api/reading', {items: up});
+  } catch {}
+}
 const readOf = id => READ[id];
 function contTarget(items){
   const done = items.filter(e => READ[e.id]);
@@ -1026,7 +1080,7 @@ function openReader(id, hid){
     if (m) { m.scrollIntoView({block: 'center'}); m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 1600); }
     else if (r > 0 && r < .97) w.scrollTo(0, r * (d.scrollHeight - w.innerHeight));
     const mark = () => { const max = Math.max(1, d.scrollHeight - w.innerHeight); const ratio = Math.min(1, w.scrollY / max); $('#rPct').textContent = Math.round(ratio * 100) + '%';
-      clearTimeout(rSave); rSave = setTimeout(() => { READ[id] = {r: Math.max(ratio, d.scrollHeight <= w.innerHeight + 4 ? 1 : 0), t: Date.now()}; localStorage.ptRead = JSON.stringify(READ); }, 400); };
+      clearTimeout(rSave); rSave = setTimeout(() => { READ[id] = {r: Math.max(ratio, d.scrollHeight <= w.innerHeight + 4 ? 1 : 0), t: Date.now()}; localStorage.ptRead = JSON.stringify(READ); saveRead(id); }, 400); };
     w.addEventListener('scroll', mark); mark();
   };
   f.src = fileUrl(e, '.html');
@@ -1356,9 +1410,9 @@ function setList(h){
 
 // 2) 서재 보기 + 작품 화면 — 구성은 레퍼런스 001(왼쪽 작품 정보·후기 / 오른쪽 읽기 기록 카드), 톤은 애플 테마
 let view = localStorage.ptView === 'shelf' ? 'shelf' : 'list';
-function setView(v){ view = v; localStorage.ptView = v; document.querySelectorAll('.vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === v)); render(); }
-document.querySelectorAll('.vbtn').forEach(b => b.onclick = () => setView(b.dataset.v));
-document.querySelectorAll('.vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+function setView(v){ view = v; localStorage.ptView = v; document.querySelectorAll('.vseg .vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === v)); render(); }
+document.querySelectorAll('.vseg .vbtn').forEach(b => b.onclick = () => setView(b.dataset.v));
+document.querySelectorAll('.vseg .vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === view));
 const workItems = key => lib.posts.filter(e => workKey(e) === key).sort(byOrder);
 function workPct(items){
   const ok = items.filter(e => e.folder);
@@ -1386,15 +1440,53 @@ function workTouched(key){
   const items = workItems(key);
   return Math.max(0, ...items.map(e => (READ[e.id] || {}).t || 0), ...[key, ...items.map(e => 'p' + e.id)].map(k => (noteOf(k).t || 0) * 1000));
 }
+// 서재 거르기 · 정렬 (2026-12-07) — localStorage ptShelfF / ptShelfS
+const SHELF_F = [['all', '전체'], ['reading', '읽는 중'], ['done', '다 읽음'], ['unread', '안 읽음'], ['review', '후기 있음'], ['hl', '밑줄 있음']];
+const SHELF_S = [['recent', '최근 순'], ['title', '제목 순'], ['pub', '발행 순'], ['hl', '밑줄 많은 순']];
+let shelfF = SHELF_F.some(x => x[0] === localStorage.ptShelfF) ? localStorage.ptShelfF : 'all';
+let shelfS = SHELF_S.some(x => x[0] === localStorage.ptShelfS) ? localStorage.ptShelfS : 'recent';
+function setShelf(k, v){ if (k === 'f') localStorage.ptShelfF = shelfF = v; else localStorage.ptShelfS = shelfS = v; render(); }
+const shelfOk = (w, f) => f === 'all' || (f === 'reading' ? w.started && w.pct < 97 : f === 'done' ? w.started && w.pct >= 97 : f === 'unread' ? !w.started
+  : f === 'review' ? !!(w.rev || w.one) : f === 'hl' ? w.hls.length > 0 : true);
 function shelfHtml(posts, catNames){
-  const ws = new Map();
-  for (const e of posts) { const k = workKey(e); if (!ws.has(k)) ws.set(k, {key: k, cat: e.category || '', title: e.seriesId ? (e.series || '') : e.title}); }
+  const keys = [...new Set(posts.map(workKey))];
+  const all = keys.map(k => ({...workInfo(k), cat: workItems(k)[0].category || '', tt: workTouched(k),
+    lastPub: Math.max(0, ...workItems(k).map(e => e.publishedAt || 0))}));
+  const cnt = f => all.filter(w => shelfOk(w, f)).length;
+  let h = `<div class="shelf-tools"><div class="seg sfseg" role="group" aria-label="서재 거르기">${SHELF_F.map(([k, l]) => `<button class="vbtn ${shelfF === k ? 'on' : ''}" onclick="setShelf('f','${k}')">${l} <i>${cnt(k)}</i></button>`).join('')}</div>
+    <select class="sfsort" aria-label="정렬" onchange="setShelf('s',this.value)">${SHELF_S.map(([k, l]) => `<option value="${k}" ${shelfS === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <span class="sf-r"><button class="btn link" onclick="exportAll()">전체 내보내기</button><button class="btn link" onclick="backupSave()">백업 저장</button><button class="btn link" onclick="$('#bkFile').click()">백업 불러오기</button></span></div>`;
+  const ws = all.filter(w => shelfOk(w, shelfF));
+  if (!ws.length) return h + `<div class="empty">맞는 작품이 없어요.</div>`;
+  const sorter = {recent: (a, b) => b.tt - a.tt, title: () => 0, pub: (a, b) => b.lastPub - a.lastPub, hl: (a, b) => b.hls.length - a.hls.length}[shelfS];
   const cats = new Map();
-  for (const w of ws.values()) { if (!cats.has(w.cat)) cats.set(w.cat, []); cats.get(w.cat).push(w); }
+  for (const w of ws) { if (!cats.has(w.cat)) cats.set(w.cat, []); cats.get(w.cat).push(w); }
   const order = [...cats.keys()].sort((a, b) => (a === '') - (b === '') || (catNames.indexOf(a) - catNames.indexOf(b)));
-  return order.map(c => `<section class="channel"><h2>${esc(c || UNCAT)}</h2><div class="shelf">${
-    cats.get(c).map(w => ({...w, tt: workTouched(w.key)})).sort((a, b) => b.tt - a.tt || a.title.localeCompare(b.title, 'ko'))
-      .map(w => spreadHtml(workInfo(w.key), false)).join('')}</div></section>`).join('');
+  return h + order.map(c => `<section class="channel"><h2>${esc(c || UNCAT)}</h2><div class="shelf">${
+    cats.get(c).sort((a, b) => sorter(a, b) || a.title.localeCompare(b.title, 'ko')).map(w => spreadHtml(w, false)).join('')}</div></section>`).join('');
+}
+// 전체 내보내기 · 백업
+async function exportAll(){
+  const keys = [...new Set(lib.posts.map(workKey))].filter(k => { const w = workInfo(k); return w.rev || w.one || w.hls.length || w.memos; });
+  if (!keys.length) { toast('아직 메모·밑줄·후기를 남긴 작품이 없어요'); return; }
+  const txt = `# 포타 보관함 · 내 감상 모음\n\n${new Date().toLocaleDateString('ko-KR')} 기준 · 작품 ${keys.length}개\n\n---\n\n` + keys.map(k => workText(workInfo(k), true)).join('\n\n---\n\n');
+  download(`포타 보관함 감상 모음 ${ymd()}.md`, txt, 'text/markdown');
+  toast(`작품 ${keys.length}개를 마크다운 파일 하나로 저장했어요`);
+}
+async function backupSave(){
+  flushRead();
+  const b = await api('/api/backup');
+  download(`포타 보관함 백업 ${ymd()}.json`, JSON.stringify(b, null, 1), 'application/json');
+  toast('메모·밑줄·후기·읽은 위치를 백업 파일로 저장했어요. 다른 PC에선 「백업 불러오기」로 합칠 수 있어요');
+}
+async function backupLoad(input){
+  const f = input.files[0]; input.value = ''; if (!f) return;
+  let b; try { b = JSON.parse(await f.text()); } catch { toast('백업 파일을 읽지 못했어요'); return; }
+  try {
+    const r = await api('/api/backup/import', b);
+    await Promise.all([loadNotes(), loadReading()]); render();
+    toast(`백업을 합쳤어요 · 메모·후기 ${r.added.notes}곳 · 밑줄 ${r.added.hl}개 · 읽은 위치 ${r.added.reading}편 (지금 있던 건 그대로)`);
+  } catch {}
 }
 const spreadHtml = (w, full) => `<article class="spread">${spLeft(w, full)}${spCard(w, full)}</article>`;
 function spLeft(w, full){
@@ -1421,7 +1513,7 @@ function noteHtml(w, x, full){
     ${ed ? `<div class="thought"><div class="tl">내 생각</div><textarea id="wTh" placeholder="이 문장에서 든 생각">${esc(x.note || '')}</textarea>
       <div class="q-acts"><button onclick="saveThought(${x.e.id},'${x.id}')">저장</button><button onclick="wkEdit=null;renderWork()">취소</button></div></div>`
       : x.note ? `<div class="thought"><div class="tl">내 생각</div><p>${esc(x.note)}</p></div>` : ''}
-    ${ed ? '' : `<div class="q-acts">${x.e.folder ? `<button onclick="readFrom(${x.e.id},'${x.id}')">본문에서 보기</button>` : ''}<button onclick="wkEdit='${x.id}';renderWork();setTimeout(()=>$('#wTh')&&$('#wTh').focus())">${x.note ? '생각 고치기' : '생각 적기'}</button><button onclick="insertQ('${x.id}')">후기에 넣기</button><button class="del ${wkArm === x.id ? 'arm' : ''}" onclick="delQuote(${x.e.id},'${x.id}')">${wkArm === x.id ? '정말 지우기' : '지우기'}</button></div>`}
+    ${ed ? '' : `<div class="q-acts">${x.e.folder ? `<button onclick="readFrom(${x.e.id},'${x.id}')">본문에서 보기</button>` : ''}<button onclick="wkEdit='${x.id}';renderWork();setTimeout(()=>$('#wTh')&&$('#wTh').focus())">${x.note ? '생각 고치기' : '생각 적기'}</button><button onclick="insertQ('${x.id}')">후기에 넣기</button><button onclick="openCard('${x.id}')">카드로</button><button class="del ${wkArm === x.id ? 'arm' : ''}" onclick="delQuote(${x.e.id},'${x.id}')">${wkArm === x.id ? '정말 지우기' : '지우기'}</button></div>`}
   </div></div>`;
 }
 function spCard(w, full){
@@ -1604,6 +1696,153 @@ document.addEventListener('paste', ev => {
 });
 document.addEventListener('click', ev => { const p = $('#rpop'); if (p && !p.hidden && !ev.target.closest('.rte-bar')) p.hidden = true; });
 
+// ── 내보내기 (2026-12-07): 텍스트·마크다운 · 밑줄 넣은 EPUB/PDF · 문장 카드 ──
+const ymd = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+const fname = s => String(s).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || '포타';
+function download(name, data, type){
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob(['﻿' + data], {type: type + ';charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+// 서식 후기 → 글자 (md면 굵게·기울임·취소선·인용·목록을 마크다운으로)
+function revText(html, md){
+  const t = document.createElement('template'); t.innerHTML = revHtml(html);
+  const walk = n => [...n.childNodes].map(c => {
+    if (c.nodeType === 3) return c.data;
+    if (c.nodeType !== 1) return '';
+    const inner = walk(c), tg = c.tagName, w = c.style && c.style.fontWeight;
+    if (tg === 'BR') return '\n';
+    if (tg === 'B' || tg === 'STRONG' || (md && (w === 'bold' || +w >= 600))) return md && inner.trim() ? `**${inner}**` : inner;
+    if (tg === 'I' || tg === 'EM') return md && inner.trim() ? `*${inner}*` : inner;
+    if (tg === 'S' || tg === 'STRIKE') return md && inner.trim() ? `~~${inner}~~` : inner;
+    if (tg === 'BLOCKQUOTE') return '\n' + inner.trim().split('\n').map(l => (md ? '> ' : '  | ') + l).join('\n') + '\n';
+    if (tg === 'LI') return '\n' + (md ? '- ' : '· ') + inner.trim();
+    if (tg === 'UL' || tg === 'OL') return inner + '\n';
+    if (tg === 'P' || tg === 'DIV') return '\n' + inner;
+    return inner;
+  }).join('');
+  return walk(t.content).replace(/\n{3,}/g, '\n\n').trim();
+}
+function workText(w, md){
+  const H = (n, t) => md ? `${'#'.repeat(n)} ${t}` : (n === 1 ? `${t}\n${'='.repeat(20)}` : n === 2 ? `\n[${t}]` : `\n· ${t}`);
+  const L = [H(1, w.title), ''];
+  const meta = [['글쓴이', w.author], ['채널', w.e0.channel], ['발행', w.date], ['분량', (w.multi ? w.items.length + '편 · ' : '') + w.chars.toLocaleString() + '자'], ['읽은 정도', `${w.status} · ${w.pct}%`]].filter(x => x[1]);
+  L.push(...meta.map(([k, v]) => md ? `- **${k}** ${v}` : `${k}: ${v}`));
+  if (w.one) L.push('', H(2, '한 줄 감상'), '', w.one);
+  if (w.rev) L.push('', H(2, '후기'), '', revText(w.rev, md));
+  if (w.hls.length) {
+    L.push('', H(2, `모은 문장 ${w.hls.length}`));
+    let cur = null;
+    for (const x of w.hls) {
+      if (w.multi && x.e !== cur) { cur = x.e; L.push('', H(3, (w.no(cur) ? w.no(cur) + '편 · ' : '') + cur.title)); }
+      L.push('', ...clean(x.text).split('\n').map(l => (md ? '> ' : '“ ') + l));
+      if (x.note) L.push(md ? `\n  내 생각 — ${x.note}` : `   내 생각: ${x.note}`);
+    }
+  }
+  const memos = w.items.filter(e => noteOf('p' + e.id).memo);
+  if (memos.length) {
+    L.push('', H(2, '메모'));
+    for (const e of memos) L.push('', H(3, (w.no(e) ? w.no(e) + '편 · ' : '') + e.title), '', noteOf('p' + e.id).memo);
+  }
+  return L.join('\n');
+}
+function toggleExp(ev){
+  ev.stopPropagation();
+  const m = $('#expm');
+  if (!m.hidden) { m.hidden = true; return; }
+  const w = workInfo(wk.key), hlN = w.items.filter(e => e.folder && (noteOf('p' + e.id).hl || []).length).length;
+  m.innerHTML = `<div class="ex-h">감상 정리</div>
+    <button onclick="expText(false)">텍스트 파일 (.txt)</button>
+    <button onclick="expText(true)">마크다운 파일 (.md)</button>
+    <div class="ex-h">밑줄 넣은 책</div>
+    ${w.e0.seriesId ? `<a href="/api/epub?series=${w.e0.seriesId}&hl=1" download onclick="$('#expm').hidden=true;toast('밑줄을 칠한 EPUB을 만들고 있어요…')">EPUB (시리즈 전체)</a>` : ''}
+    <button ${hlN ? '' : 'disabled'} onclick="pdfHl()">PDF (밑줄 친 편${hlN ? ' ' + hlN + '편' : ' 없음'})</button>
+    <p class="ex-n">원래 파일은 그대로 두고 「(밑줄)」을 붙여 따로 만들어요.</p>`;
+  m.hidden = false;
+}
+document.addEventListener('click', ev => { const m = $('#expm'); if (m && !m.hidden && !ev.target.closest('.wexp')) m.hidden = true; });
+function expText(md){
+  $('#expm').hidden = true;
+  const w = workInfo(wk.key);
+  download(`${fname(w.title)} 감상.${md ? 'md' : 'txt'}`, workText(w, md), md ? 'text/markdown' : 'text/plain');
+  toast(`「${w.title}」 감상을 ${md ? '마크다운' : '텍스트'} 파일로 저장했어요`);
+}
+async function pdfHl(){
+  $('#expm').hidden = true;
+  const w = workInfo(wk.key), items = w.items.filter(e => e.folder && (noteOf('p' + e.id).hl || []).length);
+  if (!items.length) { toast('밑줄 친 편이 없어요'); return; }
+  let first = null, ok = 0;
+  for (const [i, e] of items.entries()) {
+    toast(`밑줄 넣은 PDF 만드는 중 · ${i + 1}/${items.length}편 — 「${e.title}」`);
+    try { const r = await api('/api/pdf-hl', {id: e.id}); ok++; first = first || {e, name: r.name}; } catch {}
+  }
+  if (!first) return;
+  const url = '/lib/' + first.e.folder.split('/').map(encodeURIComponent).join('/') + '/' + encodeURIComponent(first.name);
+  toast(`밑줄 넣은 PDF ${ok}편을 만들었어요 · 각 글 폴더의 「(밑줄).pdf」`, ok === 1 ? '열기' : '첫 편 열기', () => window.open(url, '_blank'));
+}
+// 문장 카드 (캔버스로 그려 PNG 저장) — 톤은 애플 테마
+let card = null;
+function openCard(hid){
+  const w = workInfo(wk.key), x = w.hls.find(h => h.id === hid); if (!x) return;
+  card = {w, x, size: card?.size || 'sq', tone: card?.tone || 'light'};
+  document.querySelectorAll('#cardSize .vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === card.size));
+  document.querySelectorAll('#cardTone .vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === card.tone));
+  $('#cardM').hidden = false; drawCard();
+}
+document.querySelectorAll('#cardSize .vbtn,#cardTone .vbtn').forEach(b => b.onclick = () => {
+  const box = b.parentElement; box.querySelectorAll('.vbtn').forEach(x => x.classList.toggle('on', x === b));
+  card[box.id === 'cardSize' ? 'size' : 'tone'] = b.dataset.v; drawCard();
+});
+$('#cardAuthor').onchange = () => drawCard();
+const CARD_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,system-ui,sans-serif';
+function wrapLines(ctx, text, maxW){
+  const out = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const word of para.split(/(\s+)/)) {
+      if (!word) continue;
+      if (ctx.measureText(line + word).width <= maxW) { line += word; continue; }
+      if (line.trim()) { out.push(line.trimEnd()); line = ''; }
+      if (/^\s+$/.test(word)) continue;
+      for (const ch of word) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ''; } line += ch; }
+    }
+    out.push(line.trimEnd());
+  }
+  return out;
+}
+async function drawCard(){
+  if (!card) return;
+  try { await document.fonts.ready; } catch {}
+  const c = $('#cardC'), W = 1080, Hh = card.size === 'tall' ? 1350 : 1080, dark = card.tone === 'dark';
+  c.width = W; c.height = Hh;
+  const g = c.getContext('2d'), P = 110, ink = dark ? '#f5f5f7' : '#1d1d1f', sub = dark ? '#a1a1a6' : '#6e6e73', blue = dark ? '#2997ff' : '#0066cc';
+  g.fillStyle = dark ? '#000000' : '#ffffff'; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = blue; g.font = `600 150px ${CARD_FONT}`; g.textBaseline = 'top'; g.fillText('“', P - 8, P - 30);
+  const text = clean(card.x.text), maxW = W - P * 2, top = P + 120, bottom = Hh - P - 150;
+  let size = 64, lines, lh;
+  for (; size >= 28; size -= 2) {
+    g.font = `600 ${size}px ${CARD_FONT}`; lh = Math.round(size * 1.5);
+    lines = wrapLines(g, text, maxW);
+    if (lines.length * lh <= bottom - top) break;
+  }
+  let cut = false;
+  const maxL = Math.floor((bottom - top) / lh);
+  if (lines.length > maxL) { lines = lines.slice(0, maxL); lines[maxL - 1] = lines[maxL - 1].replace(/.{0,2}$/, '…'); cut = true; }
+  g.fillStyle = ink;
+  lines.forEach((l, i) => g.fillText(l, P, top + i * lh));
+  // 아래: 작품 · 편 · 글쓴이
+  g.fillStyle = blue; g.fillRect(P, Hh - P - 112, 56, 4);
+  g.fillStyle = ink; g.font = `600 36px ${CARD_FONT}`;
+  const w = card.w, ttl = w.title + (w.multi && w.no(card.x.e) ? ` · ${w.no(card.x.e)}편` : '');
+  g.fillText(wrapLines(g, ttl, maxW)[0] + (wrapLines(g, ttl, maxW).length > 1 ? '…' : ''), P, Hh - P - 84);
+  if ($('#cardAuthor').checked && w.author) { g.fillStyle = sub; g.font = `400 30px ${CARD_FONT}`; g.fillText(w.author, P, Hh - P - 32); }
+  $('#cardNote').textContent = cut ? '문장이 길어서 카드에 다 들어가지 않았어요(끝을 …로 줄임). 짧은 문장이 보기 좋아요.' : size < 44 ? '긴 문장이라 글자를 줄였어요.' : '';
+}
+function saveCard(){
+  const c = $('#cardC');
+  c.toBlob(b => { download(`${fname(card.w.title)} 문장 카드.png`, b); toast('문장 카드를 이미지로 저장했어요'); }, 'image/png');
+}
+
 // 3) 읽기 화면에서 밑줄 긋기 — 보관 HTML(같은 서버)이라 iframe 안 글자를 바로 다룸
 let hlCtx = null;
 function rCount(){ if (!rCur) return; const n = hlsOf(workItems(workKey(rCur))).length; $('#rHl').textContent = '문장 ' + n; }
@@ -1708,7 +1947,7 @@ function saveHlNote(){
 $('#hlnT').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) saveHlNote(); });
 
 loadTrashN();
-loadNotes().then(() => render());
+Promise.all([loadNotes(), loadReading()]).then(() => render());
 async function loadLib(){ lib = await api('/api/library'); render(); noticeNew(); }
 let timer;
 async function poll(){
