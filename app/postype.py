@@ -417,6 +417,50 @@ def _keep_old_version(folder: Path, base: str, log) -> str:
     return stamp
 
 
+def restyle_post(e: dict, pdf_fn=None) -> bool:
+    """예전 판에서 받아 둔 글을 지금 모양(PAGE_CSS·TXT 말풍선 표시)으로 다시 만든다 — 내려받기 없이 저장된 파일로.
+    HTML은 <style>만 바꾸고(본문은 그대로), TXT는 말풍선이 있으면 본문만 _raw에서 다시, PDF는 있던 글만 다시 인쇄.
+    이미 지금 모양이면 False. (2026-12-06: 1.0.2에서 글꼴·말풍선을 바꿨는데 예전에 받은 글은 그대로라 바뀌지 않았음)"""
+    folder = LIB / (e.get("folder") or "")
+    base = e.get("base") or ""
+    h = folder / f"{base}.html"
+    if not e.get("folder") or not h.exists():
+        return False
+    html = h.read_text("utf-8")
+    m = re.search(r"<style>(.*?)</style>", html, flags=re.S)
+    if not m or m.group(1) == PAGE_CSS:
+        return False
+    h.write_text(html[:m.start(1)] + PAGE_CSS + html[m.end(1):], "utf-8")
+    raw_f, t = folder / "_raw" / "content.html", folder / f"{base}.txt"
+    raw = raw_f.read_text("utf-8") if raw_f.exists() else ""
+    if t.exists() and ("blockquote-type5" in raw or "blockquote-type6" in raw):
+        old, sep = t.read_text("utf-8"), "─" * 30
+        i = old.find(sep + "\n")
+        if i >= 0:
+            i += len(sep) + 1
+            j = old.find("\n\n" + sep + "\n※", i)
+            j = j if j >= 0 else len(old.rstrip("\n"))
+            body = BeautifulSoup(raw, "html.parser")
+            body = body.find(id="post-content") or body
+            for w in body.select("[class*=-wall], [class*=paywall]"):
+                w.decompose()
+            new = html_to_text(body)
+            plain = lambda x: re.sub(r"[◀▶] |\s", "", x)  # noqa: E731
+            if plain(new) == plain(old[i:j]):  # 본문 글자가 같을 때만(표시만 바뀜)
+                t.write_text(old[:i] + new + old[j:], "utf-8")
+    if pdf_fn and ((folder / f"{base}.pdf").exists() or e.get("pdf")):
+        pdf_fn(h, folder / f"{base}.pdf")
+    return True
+
+
+def needs_restyle(e: dict) -> bool:
+    h = LIB / (e.get("folder") or "") / f"{e.get('base') or ''}.html"
+    if not e.get("folder") or not h.exists():
+        return False
+    m = re.search(r"<style>(.*?)</style>", h.read_text("utf-8"), flags=re.S)
+    return bool(m) and m.group(1) != PAGE_CSS
+
+
 def save_post(s, pid: int, log=print, series_order: int | None = None, pdf_fn=None) -> dict:
     """글 하나를 받아 보관함에 TXT·HTML·PDF로 저장하고 색인 항목을 돌려준다."""
     post = get_post(s, pid)

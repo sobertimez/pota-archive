@@ -97,6 +97,8 @@ def worker():
                 run_channel(s, job["id"], printer, job)
             elif job["kind"] == "verify":
                 run_verify(s, job)
+            elif job["kind"] == "restyle":
+                run_restyle(job, printer)
             else:
                 one(s, job["id"], printer, order=job.get("order"), auto=job.get("auto"))
         except Exception as e:  # noqa: BLE001
@@ -318,6 +320,20 @@ def requeue_cut() -> int:
 
 # ───────────────────────── 자동 확인 · 원문 확인 ─────────────────────────
 VERIFY_BATCH = 30  # 한 번에 원문(수정·삭제)을 확인할 글 수 — 오래 확인 안 한 글부터 돌아가며
+
+
+def run_restyle(job, printer):
+    """예전 판에서 받은 글을 지금 모양(글꼴·말풍선 등)으로 다시 만들기 — 내려받지 않고 저장된 파일로."""
+    todo = [e for e in pt.load_index()["posts"].values() if pt.needs_restyle(e)]
+    n = 0
+    for i, e in enumerate(todo, 1):
+        job["progress"] = f"{i}/{len(todo)}"
+        try:
+            n += pt.restyle_post(e, pdf_fn=printer)
+        except Exception as ex:  # noqa: BLE001
+            log(f"  새 모양으로 못 바꿈 「{e.get('title')}」: {ex}")
+    if n:
+        log(f"받아 둔 글 {n}편을 새 모양(글꼴·말풍선)으로 바꿨어요")
 
 
 def run_verify(s, job):
@@ -825,6 +841,9 @@ def main():
     lf.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} 서버 시작 ===\n")
     sys.stdout, sys.stderr = _Tee(sys.stdout, lf), _Tee(sys.stderr, lf)
     backfill_tags()
+    # 예전 판에서 받은 글이 있으면 지금 모양으로 다시 만들기(작업 줄 맨 앞, 내려받기 없음)
+    if any(pt.needs_restyle(e) for e in pt.load_index()["posts"].values()):
+        enqueue("restyle", 0)
     threading.Thread(target=worker, daemon=True).start()
 
     def _startup_check():  # 켤 때 이미 로그인돼 있으면 자동 확인 한 번

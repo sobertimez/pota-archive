@@ -699,7 +699,7 @@ function renderProgress(){
   let t;
   if (st.current) {
     const c = st.current;
-    t = `<b>받는 중</b> · ${c.kind === 'series' ? '시리즈 ' + c.id : c.kind === 'channel' ? '채널 @' + esc(c.id) : '글 ' + c.id}${c.progress ? ' · ' + c.progress + '편' : ''}`;
+    t = c.kind === 'restyle' ? `<b>받아 둔 글을 새 모양으로 바꾸는 중</b>${c.progress ? ' · ' + c.progress + '편' : ''}` : `<b>받는 중</b> · ${c.kind === 'series' ? '시리즈 ' + c.id : c.kind === 'channel' ? '채널 @' + esc(c.id) : '글 ' + c.id}${c.progress ? ' · ' + c.progress + '편' : ''}`;
     if (st.queue.length) t += ` · 대기 ${st.queue.length}`;
   } else t = busy ? `대기 ${st.queue.length}` : `쉬는 중 · 이번에 저장 ${st.done} · 실패 ${st.failed}`;
   $('#pbar').innerHTML = t;
