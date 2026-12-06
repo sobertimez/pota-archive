@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import browser  # noqa: E402
 import classify  # noqa: E402
 import extras  # noqa: E402
+import lan  # noqa: E402
 import version  # noqa: E402
 import postype as pt  # noqa: E402
 
@@ -650,8 +651,31 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n) or b"{}")
 
+    @property
+    def remote(self) -> bool:
+        """휴대폰(와이파이 주소)으로 들어온 요청인가 — lan.py"""
+        return getattr(self.server, "lan", False)
+
+    def guard(self, method: str, path: str) -> bool:
+        """와이파이로 들어온 요청은 연결된 기기만, 읽기·메모 쪽만 통과."""
+        if not self.remote or path in lan.OPEN:
+            return True
+        if not lan.token_ok(self.headers.get("Cookie")):
+            self.send(401, {"error": "휴대폰 연결이 필요해요", "pair": True})
+            return False
+        ok = (path in lan.ALLOW_GET or path.startswith("/lib/")) if method == "GET" else path in lan.ALLOW_POST
+        if not ok:
+            self.send(403, {"error": "이 기능은 PC에서만 할 수 있어요"})
+        return ok
+
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
+        if not self.guard("GET", path):
+            return
+        if path == "/api/remote":
+            return self.send(200, {"remote": self.remote, "paired": not self.remote or lan.token_ok(self.headers.get("Cookie"))})
+        if path == "/api/lan":
+            return self.send(200, lan.info(PORT))
         if path in ("/", "/index.html"):
             return self.send(200, (APP / "index.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/api/library":
@@ -713,10 +737,37 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if not self.guard("POST", path):
+            return
         try:
             d = self.body()
         except ValueError:
             return self.send(400, {"error": "잘못된 요청"})
+        if path == "/api/pair":
+            if not self.remote:
+                return self.send(400, {"error": "휴대폰에서만 써요"})
+            t = lan.pair(str(d.get("pin") or ""), self.headers.get("User-Agent", ""))
+            if not t:
+                return self.send(403, {"error": "PIN이 맞지 않아요. PC 화면의 숫자를 다시 확인해 주세요."})
+            body = b'{"ok": true}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Set-Cookie", f"{lan.COOKIE}={t}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict")
+            self.end_headers()
+            self.wfile.write(body)
+            log("휴대폰을 연결했어요")
+            return
+        if path == "/api/lan":
+            if "on" in d:
+                err = lan.set_on(bool(d["on"]), OneServer, H, PORT)
+                if err:
+                    return self.send(400, {"error": err})
+            if d.get("forget"):
+                lan.forget_all()
+            if d.get("newPin"):
+                lan.new_pin()
+            return self.send(200, lan.info(PORT))
         if path == "/api/add":
             added, bad = [], []
             for line in str(d.get("text", "")).replace(",", "\n").split():
@@ -911,6 +962,9 @@ def main():
             auto_check("켤 때")
     threading.Thread(target=_startup_check, daemon=True).start()
     threading.Thread(target=scheduler, daemon=True).start()
+    if lan.load().get("on"):  # 휴대폰에서 열기를 켜 둔 채 껐으면 다시 켬
+        err = lan.start(OneServer, H, PORT)
+        print(f"휴대폰에서 열기: {err or lan.st['ip']}", flush=True)
     print(f"포타 보관함: http://127.0.0.1:{PORT}/  (이 창을 닫으면 꺼져요)", flush=True)
     if "--no-browser" not in sys.argv:
         webbrowser.open(f"http://127.0.0.1:{PORT}/")

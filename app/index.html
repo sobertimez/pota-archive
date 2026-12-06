@@ -385,6 +385,29 @@ html[data-theme=sheet] .ink{display:flex;gap:6px;align-items:center;margin-left:
 .rte-ed blockquote,.rich blockquote{margin:.5em 0;padding:.15em 0 .15em 14px;border-left:3px solid var(--blue);color:var(--ink80)}
 .rte-ed ul,.rich ul,.rte-ed ol,.rich ol{margin:.3em 0;padding-left:1.4em}
 .sp-rev.rich{white-space:normal}
+/* 휴대폰에서 열기 (2026-12-07): 휴대폰 화면에선 PC 전용(받기·삭제·로그인·폴더) 숨김 */
+html.remote .pc,html.remote .hero .add,html.remote .hero .hint,html.remote #loginNote,html.remote #loginOkNote,html.remote #login,
+html.remote #auto,html.remote .num input,html.remote #selbar,html.remote #prog,html.remote #lost{display:none!important}
+.pair{position:fixed;inset:0;z-index:120;background:var(--parchment,#f5f5f7);display:grid;place-items:center;padding:24px}
+.pair[hidden]{display:none}
+.pair-box{width:min(400px,100%);background:var(--canvas,#fff);border-radius:18px;padding:32px 28px;text-align:center}
+.pair-box h2{font-size:28px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px}
+.pair-box p{font-size:15px;color:var(--muted);line-height:1.5}
+.pair-box input{width:100%;margin:22px 0 14px;font:600 32px/1 ui-monospace,monospace;letter-spacing:.3em;text-align:center;padding:14px;border:1px solid var(--hairline);border-radius:14px;background:var(--canvas)}
+.pair-box .btn{width:100%;justify-content:center}
+.lan-on{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:18px 0 6px}
+.lan-qr{background:#fff;border-radius:14px;padding:8px;border:1px solid var(--hairline)}
+.lan-qr svg{display:block;width:180px;height:180px}
+.lan-pin{font:600 34px/1.1 ui-monospace,monospace;letter-spacing:.18em;margin:6px 0 10px}
+.lan-url{font-size:15px;word-break:break-all}
+.lan-dev{margin-top:14px;font-size:14px;color:var(--muted)}
+.lan-lead{margin-top:14px;font-size:16px;line-height:1.7;color:inherit;word-break:keep-all}
+[data-theme=sheet] .lan-box{background:transparent;border:1px solid currentColor;border-radius:0;color:inherit}
+[data-theme=neo] .lan-box{border:2px solid #111;border-radius:8px}
+.lan-err{margin-top:12px;font-size:14px;color:#c8271f}
+.lan-box{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--parchment);font-size:14px;line-height:1.6;color:var(--muted);display:grid;gap:4px}
+.lan-notes{margin:16px 0 0 18px;font-size:14px;color:var(--muted);line-height:1.6}
+@media (max-width:520px){.lan-on{grid-template-columns:1fr;justify-items:center;text-align:center}}
 /* 서재 거르기 · 정렬 */
 .shelf-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:28px 0 -14px}
 .sfseg{display:flex;flex-wrap:wrap;background:#e8e8ed;border-radius:9999px;padding:3px}
@@ -804,6 +827,17 @@ html[data-theme=sheet]{
   <div class="pick" id="sugTags"></div>
   <div class="mfoot"><span></span><button class="btn primary" onclick="saveRules()">저장</button></div>
 </div></div>
+<div class="pair" id="pairM" hidden><div class="pair-box">
+  <h2>휴대폰 연결</h2>
+  <p>PC의 포타 보관함 화면 맨 아래 「휴대폰에서 열기」를 누르면 나오는 6자리 숫자를 넣어 주세요. 한 번 연결하면 다음부턴 바로 열려요.</p>
+  <input id="pairPin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="6자리 숫자">
+  <button class="btn primary" onclick="doPair($('#pairPin').value)">연결하기</button>
+  <p id="pairMsg" style="margin-top:12px"></p>
+</div></div>
+<div class="modal" id="lanM" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="lanTitle">
+  <div class="mh"><h3 id="lanTitle">휴대폰에서 열기</h3><button class="btn link" onclick="closeLan()">닫기</button></div>
+  <div id="lanBody"></div>
+</div></div>
 <div class="modal" id="trash" hidden><div class="sheet-box wide" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
   <div class="mh"><h3 id="trashTitle">휴지통</h3><button class="btn link" onclick="closeModal('trash')">닫기</button></div>
   <p class="msub">지운 글은 여기 모여요. 되살리면 원래 자리로 돌아가고, 완전히 지우면 PC에서도 없어져요.</p>
@@ -849,10 +883,14 @@ html[data-theme=sheet]{
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 서버 요청 실패를 조용히 넘기지 않는다 (2026-12-03: 옛 서버가 404를 냈는데 화면은 저장된 듯 보였음)
+// 휴대폰(같은 와이파이)으로 연 화면인가 — 받기·삭제 같은 PC 전용 기능은 숨긴다
+const REMOTE = !['127.0.0.1', 'localhost', '[::1]', '::1'].includes(location.hostname);
+if (REMOTE) document.documentElement.classList.add('remote');
 const api = (p, body) => fetch(p, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
   .then(async r => {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
+      if (r.status === 401 && d.pair) { showPair(); return new Promise(() => {}); }  // 연결하면 새로 고침
       const msg = r.status === 404 ? '서버가 옛 버전이라 이 기능을 못 알아들어요. 검은 창을 닫고 「포타 보관함 열기」를 다시 켜 주세요.' : (d.error || `서버 오류 (${r.status})`);
       if (typeof toast === 'function') toast(msg);
       throw new Error(msg);
@@ -860,7 +898,10 @@ const api = (p, body) => fetch(p, body === undefined ? {} : {method:'POST', head
     return d;
   });
 const fileUrl = (e, ext) => '/lib/' + e.folder.split('/').map(encodeURIComponent).join('/') + '/' + encodeURIComponent(e.base + ext);
-let lib = {posts:[], series:{}}, st = {}, filter = 'all', closed = new Set(JSON.parse(localStorage.ptClosed || '[]')), armed = null, lastDone = -1;
+// 목록 묶음은 기본 접힘. 켤 때는 마지막으로 읽은 글의 묶음(없으면 마지막으로 펼친 묶음)만 펼친다 (사용자 요청 2026-12-07)
+const openG = new Set(); let groupSeeded = false, readLoaded = false;
+localStorage.removeItem('ptClosed');
+let lib = {posts:[], series:{}}, st = {}, filter = 'all', armed = null, lastDone = -1;
 
 function day(t){ if(!t) return ''; const d = new Date(t*1000); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; }
 
@@ -937,7 +978,7 @@ function render(){
   const nu = cnt('');
   if (nu || catF === '') ch += `<button class="cchip ${catF === '' ? 'on' : ''}" data-cat="">${UNCAT} <i>${nu}</i></button>`;
   if (tagF) ch += `<button class="cchip tagf" data-untag="1">#${esc(tagF)} ✕</button>`;
-  ch += `<button class="btn link rules-btn" onclick="openRules()">분류 규칙</button><button class="btn link" onclick="openTrash()">휴지통${trashN ? ' ' + trashN : ''}</button>`;
+  ch += `<button class="btn link rules-btn pc" onclick="openRules()">분류 규칙</button><button class="btn link pc" onclick="openTrash()">휴지통${trashN ? ' ' + trashN : ''}</button>`;
   $('#cats').innerHTML = ch;
   if (!lib.posts.length) { $('#list').innerHTML = `<div class="first">
     <h3>처음 쓰시나요? 세 단계면 돼요</h3>
@@ -950,6 +991,14 @@ function render(){
   </div>`; return; }
   if (!posts.length) { $('#list').innerHTML = `<div class="empty">맞는 글이 없어요.</div>`; return; }
   if (view === 'shelf') { setList(shelfHtml(posts, catNames)); renderSel(); return; }
+  // 찾기·태그·거르기 중이면 맞은 글이 보이게 모두 펼침
+  const force = !!(q || tagF || filter !== 'all');
+  let lastId = null;
+  if (!groupSeeded && readLoaded) {
+    groupSeeded = true; let bt = 0;
+    for (const e of lib.posts) { const r = READ[e.id]; if (r && (r.t || 0) > bt) { bt = r.t; lastId = e.id; } }
+    if (!lastId && localStorage.ptLastG) openG.add(localStorage.ptLastG);
+  }
   // 카테고리 → 시리즈(또는 채널별 단편)
   const cats = new Map();
   for (const e of posts) {
@@ -969,13 +1018,14 @@ function render(){
       g.items.sort((a, b) => (a.order || 9e9) - (b.order || 9e9) || (a.publishedAt || 0) - (b.publishedAt || 0));
       const total = g.sid && lib.series[g.sid] ? lib.series[g.sid].posts.length : null;
       const ids = g.items.map(e => e.id).join(',');
-      h += `<div class="group ${closed.has(g.key) ? 'closed' : ''}" data-key="${esc(g.key)}">
+      if (lastId && g.items.some(e => e.id === lastId)) { openG.add(g.key); localStorage.ptLastG = g.key; }
+      h += `<div class="group ${force || openG.has(g.key) ? '' : 'closed'}" data-key="${esc(g.key)}">
         <div class="ghead c${gi++ % 4}" onclick="toggle(event,this)"><h3>${g.sid ? `<button class="tbtn gtbtn ${openSMemo.has(g.sid) ? 'open' : ''}" onclick="toggleSMemo(${g.sid})" aria-expanded="${openSMemo.has(g.sid)}" title="눌러서 작품 전체 감상">${esc(g.title)}</button>` : esc(g.title)}</h3>${g.sid && noteOf('s' + g.sid).memo ? '<span class="badge b-memo">감상</span>' : ''}
           <span class="n">${esc(g.channel)} · ${g.items.length}편${total && total !== g.items.length ? ` / 전체 ${total}편` : ''}</span>
-          <span class="acts">${contBtn(g.items)}${g.sid ? `<a class="btn link" href="/api/epub?series=${g.sid}" download onclick="toast('EPUB을 만들고 있어요…')">EPUB</a>` : ''}<button class="btn link" onclick="openEd([${ids}])">분류 · 태그</button>${g.sid ? `<button class="btn link" onclick="seriesUpdate(${g.sid})">새 편 확인</button>` : ''}
-          <button class="btn link" onclick="redo([${ids}])">전부 다시 받기</button>
-          <button class="btn link" onclick="pickAll([${ids}])">${g.items.every(e => sel.has(e.id)) ? '선택 풀기' : '전부 선택'}</button>
-          <button class="btn link gdel ${armed === g.key ? 'danger' : ''}" data-gkey="${esc(g.key)}" onclick="delGroup(this.dataset.gkey,[${ids}])">${armed === g.key ? '정말 ' + g.items.length + '편 삭제' : '시리즈 삭제'}</button></span></div>
+          <span class="acts">${contBtn(g.items)}${g.sid ? `<a class="btn link" href="/api/epub?series=${g.sid}" download onclick="toast('EPUB을 만들고 있어요…')">EPUB</a>` : ''}<button class="btn link pc" onclick="openEd([${ids}])">분류 · 태그</button>${g.sid ? `<button class="btn link pc" onclick="seriesUpdate(${g.sid})">새 편 확인</button>` : ''}
+          <button class="btn link pc" onclick="redo([${ids}])">전부 다시 받기</button>
+          <button class="btn link pc" onclick="pickAll([${ids}])">${g.items.every(e => sel.has(e.id)) ? '선택 풀기' : '전부 선택'}</button>
+          <button class="btn link pc gdel ${armed === g.key ? 'danger' : ''}" data-gkey="${esc(g.key)}" onclick="delGroup(this.dataset.gkey,[${ids}])">${armed === g.key ? '정말 ' + g.items.length + '편 삭제' : '시리즈 삭제'}</button></span></div>
         ${g.sid && openSMemo.has(g.sid) ? smemoHtml(g) : ''}<div class="rows">`;
       for (const e of g.items) {
         const ok = e.folder && !e.missing;
@@ -999,11 +1049,11 @@ function render(){
             ${tags ? `<div class="tags">${tags}</div>` : ''}
             ${bodyQ === q && bodyHits.has(e.id) ? `<div class="snip">${hl(bodyHits.get(e.id).snippet, q)}</div>` : ''}</div>
           <div class="racts">
-            ${ok ? `<button onclick="openReader(${e.id})">읽기</button><a href="${fileUrl(e, '.txt')}" target="_blank">TXT</a>${e.pdf ? `<a href="${fileUrl(e, '.pdf')}" target="_blank">PDF</a>` : ''}<button onclick="openDir(${e.id})">폴더</button>` : ''}
+            ${ok ? `<button onclick="openReader(${e.id})">읽기</button><a href="${fileUrl(e, '.txt')}" target="_blank">TXT</a>${e.pdf ? `<a href="${fileUrl(e, '.pdf')}" target="_blank">PDF</a>` : ''}<button class="pc" onclick="openDir(${e.id})">폴더</button>` : ''}
             <a href="${esc(e.url)}" target="_blank" rel="noreferrer">원문</a>
-            <button onclick="openEd([${e.id}])">분류</button>
-            <button onclick="redo([${e.id}])">다시 받기</button>
-            <button class="del ${armed === e.id ? 'arm' : ''}" onclick="del(${e.id})">${armed === e.id ? '정말 삭제' : '삭제'}</button>
+            <button class="pc" onclick="openEd([${e.id}])">분류</button>
+            <button class="pc" onclick="redo([${e.id}])">다시 받기</button>
+            <button class="pc del ${armed === e.id ? 'arm' : ''}" onclick="del(${e.id})">${armed === e.id ? '정말 삭제' : '삭제'}</button>
           </div>${openMemo.has(e.id) ? memoHtml(e) : ''}</div>`;
       }
       h += `</div></div>`;
@@ -1047,6 +1097,7 @@ async function loadReading(){
     localStorage.ptRead = JSON.stringify(READ);
     if (Object.keys(up).length) await api('/api/reading', {items: up});
   } catch {}
+  readLoaded = true;
 }
 const readOf = id => READ[id];
 function contTarget(items){
@@ -1085,7 +1136,7 @@ function openReader(id, hid){
   };
   f.src = fileUrl(e, '.html');
   rCount();
-  if (!localStorage.ptHlTip) { localStorage.ptHlTip = '1'; setTimeout(() => toast('마음에 드는 문장을 드래그하면 밑줄을 긋고 모아 둘 수 있어요'), 900); }
+  if (!localStorage.ptHlTip) { localStorage.ptHlTip = '1'; setTimeout(() => toast(matchMedia('(pointer:coarse)').matches ? '마음에 드는 문장을 길게 눌러 고르면 밑줄을 긋고 모아 둘 수 있어요' : '마음에 드는 문장을 드래그하면 밑줄을 긋고 모아 둘 수 있어요'), 900); }
   $('#reader').hidden = false; document.body.style.overflow = 'hidden';
   if (e.isNew) { api('/api/seen', {ids: [id]}); e.isNew = 0; }
 }
@@ -1124,9 +1175,11 @@ let about = {};
 async function loadAbout(){ about = await api('/api/about'); renderAbout(); }
 function renderAbout(){
   $('#about').innerHTML = `<span>포타 보관함 ${esc(about.version || '')}</span>
-    <button class="btn link" onclick="api('/api/open-folder',{which:'lib'})">보관함 폴더 열기</button>
-    <button class="btn link" onclick="api('/api/open-folder',{which:'data'})">설정·로그인 폴더</button>
-    <button class="btn link" id="quitBtn" onclick="quitApp()">프로그램 끄기</button>
+    ${REMOTE ? '<span>휴대폰으로 보는 중 · 받기 · 삭제는 PC에서 해요</span>' : ''}
+    <button class="btn link pc" onclick="openLan()">휴대폰에서 열기</button>
+    <button class="btn link pc" onclick="api('/api/open-folder',{which:'lib'})">보관함 폴더 열기</button>
+    <button class="btn link pc" onclick="api('/api/open-folder',{which:'data'})">설정·로그인 폴더</button>
+    <button class="btn link pc" id="quitBtn" onclick="quitApp()">프로그램 끄기</button>
     <span class="msub">개인 소장용 · 받은 글을 다시 퍼뜨리지 말아 주세요</span>`;
   const u = st.update || about.update;
   $('#upd').hidden = !u;
@@ -1307,8 +1360,7 @@ function toggle(ev, el){
   if (ev.target.closest('button')) return;
   const g = el.parentElement, k = g.dataset.key;
   g.classList.toggle('closed');
-  g.classList.contains('closed') ? closed.add(k) : closed.delete(k);
-  localStorage.ptClosed = JSON.stringify([...closed]);
+  if (g.classList.contains('closed')) openG.delete(k); else { openG.add(k); localStorage.ptLastG = k; }
 }
 function redo(ids){ api('/api/redo', {ids}).then(poll); }
 function seriesUpdate(id){ api('/api/series/update', {id}).then(poll); }
@@ -1455,7 +1507,7 @@ function shelfHtml(posts, catNames){
   const cnt = f => all.filter(w => shelfOk(w, f)).length;
   let h = `<div class="shelf-tools"><div class="seg sfseg" role="group" aria-label="서재 거르기">${SHELF_F.map(([k, l]) => `<button class="vbtn ${shelfF === k ? 'on' : ''}" onclick="setShelf('f','${k}')">${l} <i>${cnt(k)}</i></button>`).join('')}</div>
     <select class="sfsort" aria-label="정렬" onchange="setShelf('s',this.value)">${SHELF_S.map(([k, l]) => `<option value="${k}" ${shelfS === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-    <span class="sf-r"><button class="btn link" onclick="exportAll()">전체 내보내기</button><button class="btn link" onclick="backupSave()">백업 저장</button><button class="btn link" onclick="$('#bkFile').click()">백업 불러오기</button></span></div>`;
+    <span class="sf-r"><button class="btn link" onclick="exportAll()">전체 내보내기</button><button class="btn link" onclick="backupSave()">백업 저장</button><button class="btn link pc" onclick="$('#bkFile').click()">백업 불러오기</button></span></div>`;
   const ws = all.filter(w => shelfOk(w, shelfF));
   if (!ws.length) return h + `<div class="empty">맞는 작품이 없어요.</div>`;
   const sorter = {recent: (a, b) => b.tt - a.tt, title: () => 0, pub: (a, b) => b.lastPub - a.lastPub, hl: (a, b) => b.hls.length - a.hls.length}[shelfS];
@@ -1756,7 +1808,7 @@ function toggleExp(ev){
     <button onclick="expText(true)">마크다운 파일 (.md)</button>
     <div class="ex-h">밑줄 넣은 책</div>
     ${w.e0.seriesId ? `<a href="/api/epub?series=${w.e0.seriesId}&hl=1" download onclick="$('#expm').hidden=true;toast('밑줄을 칠한 EPUB을 만들고 있어요…')">EPUB (시리즈 전체)</a>` : ''}
-    <button ${hlN ? '' : 'disabled'} onclick="pdfHl()">PDF (밑줄 친 편${hlN ? ' ' + hlN + '편' : ' 없음'})</button>
+    <button class="pc" ${hlN ? '' : 'disabled'} onclick="pdfHl()">PDF (밑줄 친 편${hlN ? ' ' + hlN + '편' : ' 없음'})</button>
     <p class="ex-n">원래 파일은 그대로 두고 「(밑줄)」을 붙여 따로 만들어요.</p>`;
   m.hidden = false;
 }
@@ -1884,6 +1936,9 @@ function hookHl(f, e){
   doc.addEventListener('mousedown', hideHl);
   doc.addEventListener('mouseup', () => setTimeout(() => onSel(f, e), 0));
   doc.addEventListener('touchend', () => setTimeout(() => onSel(f, e), 300));
+  if (matchMedia('(pointer:coarse)').matches) {   // 휴대폰: 선택 손잡이로 범위를 바꿀 때도
+    let selT; doc.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(() => { if (!w.getSelection().isCollapsed) onSel(f, e); }, 600); });
+  }
   doc.addEventListener('click', ev => {
     const m = ev.target.closest && ev.target.closest('mark.pt-hl');
     if (!m || !w.getSelection().isCollapsed) return;
@@ -1946,7 +2001,49 @@ function saveHlNote(){
 }
 $('#hlnT').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) saveHlNote(); });
 
-loadTrashN();
+// ── 휴대폰에서 열기 ──
+function showPair(){ const m = $('#pairM'); if (!m.hidden) return; m.hidden = false; setTimeout(() => $('#pairPin').focus(), 50); }
+async function doPair(pin){
+  pin = String(pin || '').replace(/\D/g, '');
+  const r = await fetch('/api/pair', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({pin})});
+  if (r.ok) { location.replace('/'); return true; }
+  const d = await r.json().catch(() => ({}));
+  showPair(); $('#pairMsg').textContent = d.error || '연결하지 못했어요';
+  return false;
+}
+$('#pairPin').addEventListener('keydown', ev => { if (ev.key === 'Enter') doPair(ev.target.value); });
+if (REMOTE) {   // QR로 열었으면 주소의 PIN으로 바로 연결
+  const pin = new URLSearchParams(location.search).get('pin');
+  if (pin) { history.replaceState(null, '', '/'); doPair(pin); }
+}
+let lanT;
+async function openLan(){ $('#lanM').hidden = false; await renderLan(); }
+function closeLan(){ clearTimeout(lanT); closeModal('lanM'); }
+async function lanSet(body){ try { renderLan(await api('/api/lan', body)); } catch {} }
+async function renderLan(info){
+  clearTimeout(lanT);
+  if ($('#lanM').hidden) return;
+  try { info = info || await api('/api/lan'); } catch { return; }
+  const dev = info.devices.length ? `연결된 기기 ${info.devices.length}대 (${info.devices.map(x => esc(x.name)).join(' · ')}) <button class="btn link" onclick="lanSet({forget:true})">모두 끊기</button>` : '아직 연결된 기기가 없어요';
+  $('#lanBody').innerHTML = info.on ? `
+    <div class="lan-on"><div class="lan-qr" aria-label="휴대폰으로 찍는 QR 코드">${info.qr}</div>
+      <div><div class="msub">휴대폰 카메라로 QR을 찍거나, 아래 주소를 열고 숫자를 넣어요</div>
+        <div class="lan-pin" aria-label="연결 숫자">${esc(info.pin)}</div>
+        <div class="lan-url"><b>${esc(info.url)}</b></div></div></div>
+    <div class="lan-dev">${dev}</div>
+    <ul class="lan-notes"><li>PC와 휴대폰이 같은 와이파이에 있고, PC에서 포타 보관함이 켜져 있을 때 돼요.</li>
+      <li>휴대폰에선 읽기 · 메모 · 밑줄 · 후기만 돼요. 받기 · 삭제는 PC에서 해요.</li>
+      <li>처음 켤 때 방화벽 창이 뜨면 「허용」을 눌러 주세요(윈도우는 「개인 네트워크」).</li>
+      <li>숫자는 한 번 쓰면 바뀌어요. 다른 사람에게 보여 주지 마세요.</li></ul>
+    <div class="mfoot"><button class="btn link" onclick="lanSet({newPin:true})">숫자 새로 받기</button><button class="btn pill" onclick="lanSet({on:false})">끄기</button></div>`
+  : `<p class="lan-lead">PC는 켜 둔 채, 같은 와이파이의 휴대폰 브라우저로 보관함을 열 수 있어요.<br>휴대폰에서 읽고 메모 · 밑줄을 남기면 이 PC에 저장돼요.</p>
+    ${info.error ? `<p class="lan-err">${esc(info.error)}</p>` : ''}
+    <div class="lan-box"><div>${dev}</div><div>처음 켤 때 방화벽 창이 뜨면 「허용」을 눌러 주세요.</div></div>
+    <div class="mfoot" style="justify-content:flex-end"><button class="btn primary" onclick="lanSet({on:true})">켜기</button></div>`;
+  lanT = setTimeout(() => renderLan(), 3000);   // 휴대폰이 연결되면 바로 보이게
+}
+
+if (!REMOTE) loadTrashN();
 Promise.all([loadNotes(), loadReading()]).then(() => render());
 async function loadLib(){ lib = await api('/api/library'); render(); noticeNew(); }
 let timer;
