@@ -319,7 +319,7 @@ PAGE_CSS = """
 *{box-sizing:border-box}
 html{background:#f6f2ea}
 body{margin:0 auto;max-width:760px;padding:48px 28px 80px;color:#26231f;background:#fffdf8;
- font-family:"Noto Serif KR","Nanum Myeongjo","본명조","Batang",serif;font-size:17px;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere}
+ font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:17px;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere}
 header{border-bottom:1px solid #e6dfd2;margin-bottom:36px;padding-bottom:20px}
 .kicker{font:600 12px/1.4 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:.06em;color:#9a8f7e}
 h1.title{font-size:28px;line-height:1.35;margin:8px 0 4px}

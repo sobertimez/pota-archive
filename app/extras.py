@@ -92,7 +92,7 @@ def search(q: str, limit: int = 300) -> list[dict]:
 
 
 # ───────────────────────── EPUB ─────────────────────────
-EPUB_CSS = """body{font-family:serif;line-height:1.85;margin:0 4%;word-break:keep-all}
+EPUB_CSS = """body{font-family:sans-serif;line-height:1.85;margin:0 4%;word-break:keep-all}
 h1{font-size:1.5em;margin:1.2em 0 .3em;line-height:1.35}
 .sub{color:#666;margin:0 0 1.6em}
 p{margin:0 0 .2em;text-indent:0}
