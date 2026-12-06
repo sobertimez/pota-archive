@@ -288,6 +288,11 @@ def html_to_text(root: Tag) -> str:
                 lines.append(f"[임베드] {ch.get('src', '')}")
             elif ch.name == "li":
                 lines.append("· " + _inline_text(ch).strip())
+            elif ch.name == "blockquote" and ({"blockquote-type5", "blockquote-type6"} & set(ch.get("class", []))):
+                # 문자·카톡 말풍선: 받은 쪽(왼쪽 회색) ◀ · 보낸 쪽(오른쪽 파랑) ▶, 여러 줄이면 둘째 줄부터 들여쓰기
+                mark = "▶ " if "blockquote-type6" in ch.get("class", []) else "◀ "
+                t = _inline_text(ch).replace("\xa0", " ").strip()
+                lines.append(mark + t.replace("\n", "\n  "))
             elif any(isinstance(c, Tag) and c.name in BLOCKS for c in ch.children):
                 walk(ch)
             elif ch.name in BLOCKS:
@@ -328,6 +333,28 @@ h1.title{font-size:28px;line-height:1.35;margin:8px 0 4px}
 .post-content .photoset-inner{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .post-content hr{border:0;border-top:1px solid #d9d0c0;margin:28px auto;width:40%}
 .post-content blockquote{margin:14px 0;padding:4px 16px;border-left:3px solid #ddd3c2;color:#5d564b}
+/* 포스타입 인용 꼴(blockquote-type1~6) — 포스타입 스타일 파일 값 그대로(2026-12-06). 5·6 = 문자·카톡 말풍선(받은 쪽 회색 왼쪽 / 보낸 쪽 파랑 오른쪽) */
+.post-content blockquote[class*=blockquote-type]{position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+.post-content blockquote.blockquote-type1{border:0;width:75%;margin:18px auto;padding:32px 0 0;font-size:1.25em;line-height:1.5;text-align:center;color:inherit}
+.post-content blockquote.blockquote-type1:before{content:"\\201C";position:absolute;top:0;left:calc(50% - 14px);width:28px;height:32px;font:68px/1 Georgia,Times,serif;text-align:center}
+.post-content blockquote.blockquote-type2{border-left:4px solid #e3e5e8;padding:4px 0 4px 24px;color:inherit}
+.post-content blockquote.blockquote-type3{border:1px solid #d5d8dc;border-radius:4px;padding:15px 27px;color:inherit}
+.post-content blockquote.blockquote-type4{border:0;padding:0 0 0 28px;color:inherit}
+.post-content blockquote.blockquote-type4:before{content:"\\201C";position:absolute;top:2px;left:0;width:20px;height:20px;font:44px/1 Georgia,Times,serif;text-align:center}
+.post-content blockquote.blockquote-type5,.post-content blockquote.blockquote-type6{width:fit-content;min-width:48px;max-width:min(520px,100% - 28px);
+ margin:6px 0;padding:10px 16px;border:0;border-radius:24px;text-align:left;
+ font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:.94em;line-height:1.6}
+.post-content blockquote.blockquote-type5{margin-right:auto;background:#eff1f4;color:#161d27e0}
+.post-content blockquote.blockquote-type6{margin-left:auto;background:#3478ff;color:#fff}
+.post-content blockquote.blockquote-type5:before,.post-content blockquote.blockquote-type6:before{content:"";position:absolute;top:0;width:14px;height:21px;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;pointer-events:none}
+.post-content blockquote.blockquote-type5:before{left:0;background:#eff1f4;
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg width='14' height='21' viewBox='0 0 14 21' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3.99998 14.5922V21L13.5 7.5C11.5 2 4.5 0 0 0C4.5 5 3.99998 8.09224 3.99998 14.5922Z'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg width='14' height='21' viewBox='0 0 14 21' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3.99998 14.5922V21L13.5 7.5C11.5 2 4.5 0 0 0C4.5 5 3.99998 8.09224 3.99998 14.5922Z'/%3E%3C/svg%3E")}
+.post-content blockquote.blockquote-type6:before{right:0;background:#3478ff;
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg width='14' height='21' viewBox='0 0 14 21' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 14.5922V21L0.5 7.5C2.5 2 9.5 0 14 0C9.5 5 10 8.09224 10 14.5922Z'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg width='14' height='21' viewBox='0 0 14 21' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 14.5922V21L0.5 7.5C2.5 2 9.5 0 14 0C9.5 5 10 8.09224 10 14.5922Z'/%3E%3C/svg%3E")}
+.post-content blockquote.blockquote-type6 a{color:#cfe0ff}
 .post-content .text-center,.post-content [style*="text-align: center"],.post-content .align-center{text-align:center}
 .post-content .text-right,.post-content .align-right{text-align:right}
 .post-content .font-sans-serif{font-family:inherit}

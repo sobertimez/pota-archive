@@ -100,6 +100,13 @@ img{max-width:100%;height:auto;display:block;margin:1em auto}
 hr{border:none;text-align:center;margin:1.6em 0}
 hr:after{content:"* * *";color:#999}
 .cut{margin-top:2em;padding:.8em;border:1px dashed #b98;color:#864;font-size:.9em}
+blockquote{margin:.8em 0;padding:0 0 0 1em;border-left:3px solid #ddd}
+blockquote.blockquote-type5,blockquote.blockquote-type6{display:table;max-width:80%;margin:.35em 0;padding:.5em .9em;border:0;border-radius:1.1em;font-family:sans-serif;font-size:.94em;line-height:1.6}
+blockquote.blockquote-type5{margin-right:auto;background:#eff1f4;color:#222}
+blockquote.blockquote-type6{margin-left:auto;background:#3478ff;color:#fff}
+blockquote.blockquote-type1{border:0;text-align:center;font-size:1.2em;margin:1.2em 10%}
+blockquote.blockquote-type3{border:1px solid #ccc;border-radius:4px;padding:.8em 1.2em}
+blockquote.blockquote-type4{border:0}
 .title-page{text-align:center;margin-top:30%}
 .title-page h1{font-size:1.8em}
 """
@@ -127,7 +134,9 @@ def _to_xhtml_fragment(html_str: str) -> str:
                     continue
                 for k in list(el.attrib):  # EPUB 검사기가 싫어하는 속성은 빼기
                     if k.startswith(("data-", "on")) or k in ("contenteditable", "style", "class", "id", "loading", "srcset"):
-                        if k == "class" and el.attrib.get(k) == "cut":
+                        if k == "class" and (el.attrib.get(k) == "cut" or el.tag == "blockquote" and "blockquote-type" in el.attrib.get(k, "")):
+                            if el.tag == "blockquote":  # 말풍선 등 인용 꼴은 그 클래스 하나만 남김
+                                el.attrib[k] = next(c for c in el.attrib[k].split() if c.startswith("blockquote-type"))
                             continue
                         del el.attrib[k]
             out.append(etree.tostring(f, method="xml", encoding="unicode"))
