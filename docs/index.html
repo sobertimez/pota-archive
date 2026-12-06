@@ -176,9 +176,10 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
     <div class="card"><h3>윈도우</h3><p>윈도우 10 · 11 (64비트)</p>
       <a class="btn fill" id="dlWin" href="https://github.com/sobertimez/pota-archive/releases/latest">윈도우용 받기</a>
       <ol><li>zip 압축을 풀고 PotaArchive.exe를 실행해요.</li><li>「Windows의 PC 보호」가 뜨면 「추가 정보」 → 「실행」.</li><li>검은 창을 닫으면 프로그램이 꺼져요.</li></ol></div>
-    <div class="card"><h3>맥</h3><p>macOS (인텔 · 애플 실리콘)</p>
-      <a class="btn fill" id="dlMac" href="https://github.com/sobertimez/pota-archive/releases/latest">맥용 받기</a>
-      <ol><li>zip 압축을 풀고 「포타 보관함」을 응용 프로그램 폴더로 옮겨요.</li><li>처음엔 앱을 Control+클릭 → 「열기」. 안 열리면 시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 「그래도 열기」.</li><li>「Rosetta 설치」 창이 뜨면 「설치」를 눌러요.</li><li>끌 때는 화면 맨 아래 「프로그램 끄기」.</li></ol></div>
+    <div class="card"><h3>맥</h3><p>macOS · 칩 종류는 애플 메뉴 → 「이 Mac에 관하여」에서 볼 수 있어요.</p>
+      <a class="btn fill" id="dlMac" href="https://github.com/sobertimez/pota-archive/releases/latest">애플 실리콘(M1~)용 받기</a>
+      <a class="btn ghost" id="dlMacIntel" href="https://github.com/sobertimez/pota-archive/releases/latest">인텔 맥용 받기</a>
+      <ol><li>zip 압축을 풀고 「포타 보관함」을 응용 프로그램 폴더로 옮겨요.</li><li>처음엔 앱을 Control+클릭 → 「열기」. 안 열리면 시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 「그래도 열기」.</li><li>끌 때는 화면 맨 아래 「프로그램 끄기」.</li></ol></div>
   </div>
   <p class="ver" id="ver">최신 버전을 확인하고 있어요…</p>
 </section>
@@ -218,12 +219,14 @@ fetch('https://api.github.com/repos/sobertimez/pota-archive/releases?per_page=10
   .then(list => {
     list = list.filter(x => !x.draft && !x.prerelease);
     const pick = k => { for (const r of list) { const a = (r.assets || []).find(x => x.name.includes(k)); if (a) return {a, r}; } return null; };
-    const w = pick('win64'), m = pick('mac'), mb = x => ` · ${(x.size / 1048576).toFixed(0)}MB`, v = r => (r.tag_name || '').replace(/^v/, '');
+    const w = pick('win64'), m = pick('mac-silicon'), mi = pick('mac-intel') || pick('-mac.zip'), mb = x => ` · ${(x.size / 1048576).toFixed(0)}MB`, v = r => (r.tag_name || '').replace(/^v/, '');
     if (w) { dlWin.href = w.a.browser_download_url; dlWin.textContent = `윈도우용 받기 · ${v(w.r)}`; }
-    if (m) { dlMac.href = m.a.browser_download_url; dlMac.textContent = `맥용 받기 · ${v(m.r)}`; }
-    else { dlMac.textContent = '맥용은 곧 나와요'; dlMac.setAttribute('aria-disabled', 'true'); }
+    if (m) { dlMac.href = m.a.browser_download_url; dlMac.textContent = `애플 실리콘(M1~)용 받기 · ${v(m.r)}`; }
+    else { dlMac.textContent = '애플 실리콘용은 곧 나와요'; dlMac.setAttribute('aria-disabled', 'true'); }
+    if (mi) { dlMacIntel.href = mi.a.browser_download_url; dlMacIntel.textContent = `인텔 맥용 받기 · ${v(mi.r)}`; }
+    else { dlMacIntel.textContent = '인텔 맥용은 곧 나와요'; dlMacIntel.setAttribute('aria-disabled', 'true'); }
     const top = list[0];
-    ver.textContent = top ? `최신 버전 ${v(top)} · ${new Date(top.published_at).toLocaleDateString('ko-KR')}${w ? ' · 윈도우' + mb(w.a) : ''}${m ? ' · 맥' + mb(m.a) : ''}` : '';
+    ver.textContent = top ? `최신 버전 ${v(top)} · ${new Date(top.published_at).toLocaleDateString('ko-KR')}${w ? ' · 윈도우' + mb(w.a) : ''}${m || mi ? ' · 맥' + mb((m || mi).a) : ''}` : '';
   }).catch(() => { ver.textContent = '버튼을 누르면 GitHub에서 최신 버전을 받을 수 있어요.'; });
 // 사용법 카드: 스크롤에 맞춰 한 장씩 아래에서 올라와 쌓인다(앞 카드는 살짝 작아지고 흐려짐)
 (() => {

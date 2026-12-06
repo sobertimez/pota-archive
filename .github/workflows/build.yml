@@ -14,7 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15-intel]   # 맥은 인텔(애플 실리콘 맥에서도 로제타로 돎) — arm64 러너가 붐벼 두 번 취소돼서 2026-12-03 바꿈
+        # 맥은 칩별로 두 개: macos-15 = 애플 실리콘(arm64) → mac-silicon.zip, macos-15-intel → mac-intel.zip
+        # (2026-12-06: 인텔 빌드 하나만 두니 애플 실리콘 맥에서 로제타로 돌며 로그인 창이 아주 느렸음. 러너가 붐비면 한쪽만 늦게 올라가도 됨)
+        os: [windows-latest, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
@@ -35,5 +37,17 @@ jobs:
       - if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          files: release/*.zip
+          fail_on_unmatched_files: true
+      # ci-mac 가지 = 친구·사용자 시험용 「시험판」 사전 공개 Release(태그 test-build)에 올림 → 로그인 없이 받을 수 있음.
+      # 사전 공개라 소개 페이지 버튼(정식 판만 고름)에는 안 나오고 버전도 안 올림. 다시 push하면 같은 이름 파일을 바꿔 올림.
+      - if: github.ref == 'refs/heads/ci-mac'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-build
+          target_commitish: ${{ github.sha }}
+          name: 시험판 (정식 배포 전 확인용)
+          body: 정식 배포 전 시험용 빌드예요. 맥은 애플 실리콘(M1~)이면 mac-silicon, 인텔 맥이면 mac-intel을 받아 주세요.
+          prerelease: true
           files: release/*.zip
           fail_on_unmatched_files: true

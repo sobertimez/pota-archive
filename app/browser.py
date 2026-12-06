@@ -159,10 +159,52 @@ def free_port() -> int:
     return port
 
 
-def launch(exe: str, profile: Path, url: str, port: int) -> subprocess.Popen:
+def _rosetta() -> bool:
+    """맥에서 이 프로그램이 로제타(인텔 번역)로 돌고 있는지 — 애플 실리콘 맥 + 인텔 빌드."""
+    if not MAC:
+        return False
+    try:
+        out = subprocess.run(["sysctl", "-n", "sysctl.proc_translated"], capture_output=True, text=True, timeout=5)
+        return out.stdout.strip() == "1"
+    except Exception:  # noqa: BLE001
+        return False
+
+
+_ROSETTA = None
+
+
+def native(cmd: list[str]) -> list[str]:
+    """브라우저 실행 명령을 맥 본래 방식(애플 실리콘)으로.
+    인텔 빌드가 로제타로 돌면 자식 프로세스도 인텔로 떠서 크롬이 로제타 번역으로 아주 느리게 뜨고
+    로그인 창이 시간 안에 안 붙었다(2026-12-06 맥 사용자). arch -arm64 -x86_64 = 애플 실리콘 우선, 안 되면 인텔."""
+    global _ROSETTA
+    if _ROSETTA is None:
+        _ROSETTA = _rosetta()
+    return ["arch", "-arm64", "-x86_64", *cmd] if _ROSETTA else cmd
+
+
+def launch(exe: str, profile: Path, url: str) -> subprocess.Popen:
+    """디버깅 포트는 브라우저가 고르게 하고(=0) 프로필 안 DevToolsActivePort에서 읽는다(active_port).
+    고정 포트로 띄우면 이 파일이 안 생겨서, 앞선 시도의 창이 남아 있을 때 붙을 수가 없었다(2026-12-06)."""
     profile.mkdir(parents=True, exist_ok=True)
-    return subprocess.Popen([exe, f"--user-data-dir={profile}", f"--remote-debugging-port={port}",
-                             "--no-first-run", "--no-default-browser-check", "--new-window", url])
+    f = profile / "DevToolsActivePort"
+    if f.exists():  # 남은 파일: 그 창이 아직 떠 있으면 두고(새 명령은 그 창에 주소만 넘김), 죽은 창 것이면 지움
+        try:
+            _cdp(active_port(profile), "Browser.getVersion", timeout=2)
+        except Exception:  # noqa: BLE001
+            f.unlink(missing_ok=True)
+    return subprocess.Popen(native([exe, f"--user-data-dir={profile}", "--remote-debugging-port=0",
+                                    "--no-first-run", "--no-default-browser-check", "--new-window", url]))
+
+
+def active_port(profile: Path) -> int:
+    """이 프로필로 이미 떠 있는 브라우저의 디버깅 포트(브라우저가 프로필 안 DevToolsActivePort에 적는다).
+    앞선 시도의 창이 아직 떠 있으면 새로 띄운 명령은 그 창에 주소만 넘기고 끝나서 새 포트가 열리지 않는다
+    → 이 파일의 포트로 붙어야 한다. 없으면 0."""
+    try:
+        return int((profile / "DevToolsActivePort").read_text("utf-8").split()[0])
+    except Exception:  # noqa: BLE001
+        return 0
 
 
 def _cdp(port: int, method: str, params: dict | None = None, timeout: float = 5):

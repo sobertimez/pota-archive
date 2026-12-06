@@ -65,9 +65,9 @@ class Printer:
         prof = pt.DATA / "print-profile"
         prof.mkdir(parents=True, exist_ok=True)
         flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
-        subprocess.run([self.exe, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+        subprocess.run(browser.native([self.exe, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
                         "--no-pdf-header-footer", "--virtual-time-budget=15000", f"--user-data-dir={prof}",
-                        f"--print-to-pdf={tmp}", html_path.resolve().as_uri()],
+                        f"--print-to-pdf={tmp}", html_path.resolve().as_uri()]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180, creationflags=flags)
         if not tmp.exists() or tmp.stat().st_size < 1000:
             raise RuntimeError("PDF가 만들어지지 않았어요")
@@ -205,29 +205,43 @@ def login_flow(ua: str = "", brave: bool = False):
         return
     st.update(busy=True, msg=f"{b['name']} 창을 여는 중…")
     st["cancel"] = False
-    port = browser.free_port()
+    port = 0  # 브라우저가 고른 포트를 프로필의 DevToolsActivePort에서 읽는다
     profile = LOGIN_PROFILE / Path(b["exe"]).stem.lower()
     ok, closed = False, False
     # 실패해도 예전 로그인은 지키도록 미리 보관 (2026-12-03: 두 번째 시도가 시간 초과되며 잘 되던 쿠키를 지웠음)
     prev = pt.COOKIES.read_text("utf-8") if pt.COOKIES.exists() else None
     try:
-        proc = browser.launch(b["exe"], profile, "https://www.postype.com/login", port)
+        proc = browser.launch(b["exe"], profile, "https://www.postype.com/login")
         hint = f" ({b['note']})" if b["note"] else ""
-        st["msg"] = f"열린 {b['name']} 창에서 포스타입에 로그인해 주세요 — 10분 안에{hint}"
+        st["msg"] = f"{b['name']} 창이 뜨면 포스타입에 로그인해 주세요 — 10분 안에{hint}"
         deadline = time.time() + 600
         misses, seen, last_status = 0, False, None
         while time.time() < deadline and not st.get("cancel"):
             time.sleep(2)
-            try:
-                cs = browser.cookies(port)
-                misses, seen = 0, True
-            except Exception:  # noqa: BLE001  아직 안 떴거나 창을 닫음
+            cs = None
+            # 앞선 시도의 창이 아직 떠 있으면 새 포트는 안 열리고 그 창이 주소를 받는다 → 프로필에 적힌 포트로도 붙어 본다
+            for p_ in dict.fromkeys([port, browser.active_port(profile)]):
+                if not p_:
+                    continue
+                try:
+                    cs = browser.cookies(p_)
+                    port = p_
+                    break
+                except Exception:  # noqa: BLE001  아직 안 떴거나 창을 닫음
+                    pass
+            if cs is None:
                 misses += 1
                 # 한 번 붙은 뒤 끊기면 창을 닫은 것 (웨일 등은 실행기 프로세스가 바로 끝나서 proc.poll()로는 모름)
-                if (seen and misses >= 2) or misses >= 15:
+                # 처음 뜰 때는 넉넉히 기다린다(맥은 새 프로필 첫 실행이 느림, 2026-12-06: 30초로는 모자랐음)
+                if (seen and misses >= 2) or misses >= 45:
                     closed = True
                     break
+                if not seen and misses in (8, 20):
+                    st["msg"] = f"{b['name']} 창을 여는 중… 조금만 기다려 주세요{hint}"
                 continue
+            if not seen:
+                st["msg"] = f"열린 {b['name']} 창에서 포스타입에 로그인해 주세요 — 10분 안에{hint}"
+            misses, seen = 0, True
             if not cs:
                 continue
             pt.DATA.mkdir(parents=True, exist_ok=True)
@@ -251,7 +265,8 @@ def login_flow(ua: str = "", brave: bool = False):
                 ok = True
             else:
                 log(f"로그인 확인 실패 — 계정 확인 응답 {ls.get('status') or ls.get('error') or '없음'}")
-        browser.close(port)
+        if port:
+            browser.close(port)
         if ok:
             st["msg"] = "로그인됐어요"
             log(f"포스타입 로그인 연결됨 ({b['name']}) — 확인 {state['loginState'].get('via')}")
@@ -266,7 +281,8 @@ def login_flow(ua: str = "", brave: bool = False):
             elif st.get("cancel"):
                 st["msg"] = ""
             else:
-                st["msg"] = ("로그인 전에 창이 닫혔어요. 다시 눌러 주세요." if closed
+                st["msg"] = (("로그인 전에 창이 닫혔어요. 다시 눌러 주세요." if seen
+                              else f"{b['name']} 창에 연결하지 못했어요. 열린 {b['name']} 창을 모두 닫고 다시 눌러 주세요.") if closed
                              else "로그인을 확인하지 못했어요. 다시 눌러 주세요.")
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()

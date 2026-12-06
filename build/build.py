@@ -141,7 +141,9 @@ README = """포타 보관함 {ver}
 
 def package(out: Path, ver: str) -> Path:
     RELEASE.mkdir(exist_ok=True)
-    tag = "mac" if MAC else "win64"
+    # 맥은 칩별로 따로: 애플 실리콘(arm64) = mac-silicon, 인텔 = mac-intel (2026-12-06, 인텔 빌드를 로제타로 돌리면 로그인 창이 아주 느렸음)
+    import platform
+    tag = ("mac-silicon" if platform.machine() == "arm64" else "mac-intel") if MAC else "win64"
     zpath = RELEASE / f"PotaArchive-{ver}-{tag}.zip"
     top = "포타 보관함"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
