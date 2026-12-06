@@ -627,6 +627,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"items": trash_list()})
         if path == "/api/settings":
             return self.send(200, extras.load_settings())
+        if path == "/api/notes":
+            return self.send(200, extras.load_notes())
         if path == "/api/about":
             return self.send(200, {"version": version.VERSION, "data": str(pt.DATA), "lib": str(pt.LIB),
                                    "update": state.get("update"), "frozen": pt.FROZEN,
@@ -780,6 +782,11 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/check":
             ok = auto_check("지금")
             return self.send(200 if ok else 409, {"ok": ok, "error": "" if ok else "로그인해야 확인할 수 있어요"})
+        if path == "/api/notes":
+            try:
+                return self.send(200, {"ok": True, "note": extras.save_note(d.get("key", ""), d.get("patch") or {})})
+            except ValueError as ex:
+                return self.send(400, {"error": str(ex)})
         if path == "/api/seen":
             idx = pt.load_index()
             for pid in d.get("ids", []):

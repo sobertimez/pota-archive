@@ -49,6 +49,53 @@ def save_settings(new: dict) -> dict:
     return d
 
 
+# ───────────────────────── 메모 · 밑줄 · 감상평 ─────────────────────────
+# data/notes.json  {"p<글번호>": {"memo", "hl": [{id,text,pre,suf,note,t}], "review", "t"},
+#                   "s<시리즈번호>": {"review", "t"}}  — 단편은 글 항목(p)에 review
+NOTES = pt.DATA / "notes.json"
+NOTE_FIELDS = ("memo", "hl", "review")
+
+
+def load_notes() -> dict:
+    if NOTES.exists():
+        try:
+            return json.loads(NOTES.read_text("utf-8"))
+        except ValueError:
+            # 깨진 파일은 덮어쓰지 않게 옆에 남겨 둔다
+            NOTES.replace(NOTES.with_name(f"notes.broken-{int(time.time())}.json"))
+    return {}
+
+
+def save_note(key: str, patch: dict) -> dict:
+    """key 하나의 메모·밑줄·감상평을 고친다. 모두 비면 항목을 지운다."""
+    if not re.fullmatch(r"[ps]\d+", key or ""):
+        raise ValueError("잘못된 항목")
+    with _lock:
+        d = load_notes()
+        e = d.get(key, {})
+        for f in NOTE_FIELDS:
+            if f in patch:
+                v = patch[f]
+                if f == "hl":
+                    v = [h for h in (v or []) if isinstance(h, dict) and str(h.get("text", "")).strip()][:2000]
+                else:
+                    v = str(v or "")[:200000]
+                if v:
+                    e[f] = v
+                else:
+                    e.pop(f, None)
+        if any(e.get(f) for f in NOTE_FIELDS):
+            e["t"] = int(time.time())
+            d[key] = e
+        else:
+            d.pop(key, None)
+        pt.DATA.mkdir(parents=True, exist_ok=True)
+        tmp = NOTES.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf-8")
+        tmp.replace(NOTES)
+    return d.get(key, {})
+
+
 # ───────────────────────── 본문 검색 ─────────────────────────
 _cache: dict[str, tuple[float, str]] = {}  # 경로 → (수정 시각, 본문)
 
