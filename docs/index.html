@@ -84,6 +84,33 @@ h2{font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1.07}
 footer{background:var(--parch);padding:40px 22px 56px;font-size:12px;color:var(--muted)}
 footer .in{max-width:1024px;margin:0 auto;display:flex;flex-direction:column;gap:10px;line-height:1.6}
 footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;padding-top:14px}
+/* 업데이트 기록 — 판마다 한 칸, 새 기능 카드 · 영상은 그 판 칸 안에 */
+.upd{max-width:880px;margin:48px auto 0;text-align:left;display:flex;flex-direction:column;gap:16px}
+.upd details{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:0 28px}
+.upd summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px 14px;padding:24px 36px 24px 0;flex-wrap:wrap;position:relative}
+.upd summary::-webkit-details-marker{display:none}
+.upd summary::after{content:"+";position:absolute;right:0;top:26px;color:var(--blue);font-size:24px;line-height:1}
+.upd details[open] summary::after{content:"−"}
+.upd .v{font-size:15px;font-weight:600;color:#fff;background:var(--blue);border-radius:999px;padding:3px 12px}
+.upd .old .v{background:var(--parch);color:var(--ink)}
+.upd .d{font-size:14px;color:var(--muted)}
+.upd summary b{font-size:21px;font-weight:600;letter-spacing:-.02em;flex-basis:100%}
+.upd .body{padding:0 0 28px}
+.upd ul{margin:0 0 0 20px;color:var(--ink);font-size:16px}.upd li{margin:6px 0}
+.upd .media{margin-top:24px}
+.upd .media h4{font-size:15px;font-weight:600;color:var(--muted);margin:22px 0 12px}
+.upd .media .video{margin:0;max-width:none}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch}
+.strip button{flex:none;width:200px;border:none;padding:0;background:none;cursor:zoom-in;scroll-snap-align:start;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);transition:transform .15s}
+.strip button:hover{transform:translateY(-3px)}
+.strip img{width:100%}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;gap:16px;padding:20px}
+.lb.on{display:flex}
+.lb img{max-height:92vh;max-width:min(92vw,720px);width:auto;border-radius:14px}
+.lb button{border:none;background:rgba(255,255,255,.14);color:#fff;width:48px;height:48px;border-radius:50%;font-size:24px;cursor:pointer;flex:none}
+.lb .x{position:absolute;top:18px;right:18px}
+.lb .n{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#a1a1a6;font-size:14px}
+@media (max-width:833px){.upd details{padding:0 20px}.strip button{width:150px}.lb .pv,.lb .nx{position:absolute;bottom:50px}.lb .pv{left:20px}.lb .nx{right:20px}}
 @media (max-width:833px){
   h1{font-size:56px}h2,.split h2{font-size:40px}.lead{font-size:22px}
   .grid,.dl,.steps,.rules{grid-template-columns:1fr}
@@ -96,7 +123,7 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
 </style>
 </head>
 <body>
-<nav class="gnav"><div class="in"><b>포타 보관함</b><a class="hide" href="#features">기능</a><a class="hide" href="#guide">사용법</a><a class="hide" href="#video">영상</a><a class="hide" href="#faq">자주 묻는 질문</a><a class="cta" href="#download">내려받기</a></div></nav>
+<nav class="gnav"><div class="in"><b>포타 보관함</b><a class="hide" href="#features">기능</a><a class="hide" href="#guide">사용법</a><a class="hide" href="#video">영상</a><a class="hide" href="#updates">업데이트</a><a class="hide" href="#faq">자주 묻는 질문</a><a class="cta" href="#download">내려받기</a></div></nav>
 
 <section class="tile">
   <div class="eyebrow">윈도우 · 맥 · 무료</div>
@@ -195,6 +222,53 @@ footer .row{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #d2d2d7;pa
   </div>
 </section>
 
+<section class="tile parch" id="updates">
+  <div class="eyebrow">업데이트 기록</div>
+  <h2>새로 생긴 것들.</h2>
+  <p class="sub">판이 바뀔 때마다 여기에 남겨요. 새 기능은 카드와 영상으로 볼 수 있어요.</p>
+  <div class="upd">
+    <!-- 새 판은 맨 위에 추가: 최신 판만 open, 나머지는 class="old" -->
+    <details open><summary><span class="v">1.0.5</span><span class="d">2026.12.07</span><b>내보내기 · 서재 거르기 · 읽은 위치 PC 저장</b></summary><div class="body">
+      <ul>
+        <li>읽은 위치를 PC에 저장해요. 브라우저를 바꾸거나 기록을 지워도 그대로예요.</li>
+        <li>서재를 읽는 중 · 다 읽음 · 안 읽음 · 후기 있음 · 밑줄 있음으로 거르고, 최근순 · 제목순 · 발행순 · 밑줄 많은 순으로 정렬해요.</li>
+        <li>작품 감상을 텍스트(.txt) · 마크다운(.md) 파일로 내보내요.</li>
+        <li>모은 문장을 이미지 한 장으로 만드는 「문장 카드」가 생겼어요.</li>
+        <li>밑줄을 형광펜으로 칠한 EPUB · PDF를 만들어요. 원래 파일은 그대로예요.</li>
+        <li>메모 · 밑줄 · 후기 · 읽은 위치를 백업 파일로 저장하고, 다른 PC에서 불러와 합칠 수 있어요.</li>
+      </ul>
+      <div class="media">
+        <h4>1.0.4 ~ 1.0.5 새 기능 영상</h4>
+        <div class="video"><video src="updates/1.0.5/video.mp4" poster="updates/1.0.5/poster.jpg" controls preload="none" playsinline></video></div>
+        <h4>카드 뉴스 · 눌러서 크게 보기</h4>
+        <div class="strip"><button type="button" data-lb="updates/1.0.5/00.jpg" aria-label="새 기능 표지 — 읽고, 긋고, 남기기 크게 보기"><img src="updates/1.0.5/00.jpg" alt="새 기능 표지 — 읽고, 긋고, 남기기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/01.jpg" aria-label="제목을 누르면 메모 크게 보기"><img src="updates/1.0.5/01.jpg" alt="제목을 누르면 메모" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/02.jpg" aria-label="서재로 보기 크게 보기"><img src="updates/1.0.5/02.jpg" alt="서재로 보기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/03.jpg" aria-label="거르기 · 정렬 크게 보기"><img src="updates/1.0.5/03.jpg" alt="거르기 · 정렬" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/04.jpg" aria-label="문장에 밑줄 긋기 크게 보기"><img src="updates/1.0.5/04.jpg" alt="문장에 밑줄 긋기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/05.jpg" aria-label="모은 문장 보기 크게 보기"><img src="updates/1.0.5/05.jpg" alt="모은 문장 보기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/06.jpg" aria-label="후기 쓰기 크게 보기"><img src="updates/1.0.5/06.jpg" alt="후기 쓰기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/07.jpg" aria-label="감상 내보내기 크게 보기"><img src="updates/1.0.5/07.jpg" alt="감상 내보내기" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/08.jpg" aria-label="문장 카드 크게 보기"><img src="updates/1.0.5/08.jpg" alt="문장 카드" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/09.jpg" aria-label="백업 · 읽은 위치 크게 보기"><img src="updates/1.0.5/09.jpg" alt="백업 · 읽은 위치" width="1080" height="1350" loading="lazy"></button><button type="button" data-lb="updates/1.0.5/10.jpg" aria-label="업데이트하는 법 크게 보기"><img src="updates/1.0.5/10.jpg" alt="업데이트하는 법" width="1080" height="1350" loading="lazy"></button></div>
+      </div>
+    </div></details>
+    <details class="old"><summary><span class="v">1.0.4</span><span class="d">2026.12.07</span><b>메모 · 밑줄 · 서재 · 후기</b></summary><div class="body"><ul>
+      <li>목록에서 글 제목을 누르면 메모, 시리즈 제목을 누르면 한 줄 감상을 남겨요.</li>
+      <li>작품마다 한 장씩 보는 「서재」 보기가 생겼어요.</li>
+      <li>읽다가 문장을 드래그해 밑줄을 긋고, 생각을 적어 모을 수 있어요.</li>
+      <li>후기에 굵게 · 기울임 · 글자 크기 · 글자 색 · 형광펜 · 인용 · 목록을 넣을 수 있어요.</li>
+      <li>카드 · 영상은 1.0.5 칸에 함께 있어요.</li>
+    </ul></div></details>
+    <details class="old"><summary><span class="v">1.0.3</span><span class="d">2026.12.06</span><b>예전에 받은 글도 새 모양으로</b></summary><div class="body"><ul>
+      <li>프로그램을 켜면 예전 판으로 받은 글의 HTML · PDF도 지금 모양으로 바꿔요. 다시 받지 않아요.</li>
+    </ul></div></details>
+    <details class="old"><summary><span class="v">1.0.2</span><span class="d">2026.12.06</span><b>고딕 글꼴 · 문자 말풍선</b></summary><div class="body"><ul>
+      <li>본문 글꼴을 고딕으로 바꿨어요. 맥에서 궁서체처럼 보이던 문제를 고쳤어요.</li>
+      <li>글 속 문자 · 메신저 말풍선을 포스타입 모양 그대로 보여 줘요(TXT는 ◀ 받은 말 / ▶ 보낸 말).</li>
+    </ul></div></details>
+    <details class="old"><summary><span class="v">1.0.1</span><span class="d">2026.12.06</span><b>맥 지원 다듬기</b></summary><div class="body"><ul>
+      <li>맥용을 애플 실리콘(M1~)용과 인텔용으로 나눴어요.</li>
+      <li>맥에서 로그인 창이 아주 느리게 뜨거나 계속 실패하던 문제를 고쳤어요.</li>
+    </ul></div></details>
+    <details class="old"><summary><span class="v">1.0.0</span><span class="d">2026.12.03</span><b>첫 공개</b></summary><div class="body"><ul>
+      <li>글 · 시리즈 · 작가 페이지 링크로 TXT · HTML · PDF 보관, EPUB, 읽기, 본문 찾기, 분류 · 태그, 새 글 자동 확인, 휴지통.</li>
+    </ul></div></details>
+  </div>
+</section>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="카드 크게 보기"><button class="x" type="button" aria-label="닫기">×</button><button class="pv" type="button" aria-label="이전 카드">‹</button><img alt=""><button class="nx" type="button" aria-label="다음 카드">›</button><div class="n"></div></div>
+
 <section class="tile" id="faq">
   <div class="eyebrow">자주 묻는 질문</div>
   <h2>궁금한 점이 있나요?</h2>
@@ -252,6 +326,19 @@ fetch('https://api.github.com/repos/sobertimez/pota-archive/releases?per_page=10
   };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(draw); }, {passive: true});
   addEventListener('resize', draw); draw();
+})();
+// 업데이트 기록 카드: 누르면 크게, 좌우 화살표·키보드로 넘기기
+(() => {
+  const lb = document.getElementById('lb'), im = lb.querySelector('img'), n = lb.querySelector('.n');
+  let set = [], i = 0, back = null;
+  const show = k => { i = (k + set.length) % set.length; im.src = set[i].dataset.lb; im.alt = set[i].querySelector('img').alt; n.textContent = `${i + 1} / ${set.length}`; };
+  document.querySelectorAll('.strip button').forEach(b => b.onclick = () => {
+    set = [...b.parentElement.children]; back = b; show(set.indexOf(b)); lb.classList.add('on'); lb.querySelector('.x').focus();
+  });
+  const close = () => { lb.classList.remove('on'); if (back) back.focus(); };
+  lb.querySelector('.x').onclick = close; lb.querySelector('.pv').onclick = () => show(i - 1); lb.querySelector('.nx').onclick = () => show(i + 1);
+  lb.onclick = e => { if (e.target === lb) close(); };
+  addEventListener('keydown', e => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
 })();
 </script>
 </body>
