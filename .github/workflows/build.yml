@@ -16,7 +16,7 @@ jobs:
       matrix:
         # 맥은 칩별로 두 개: macos-15 = 애플 실리콘(arm64) → mac-silicon.zip, macos-15-intel → mac-intel.zip
         # (2026-12-06: 인텔 빌드 하나만 두니 애플 실리콘 맥에서 로제타로 돌며 로그인 창이 아주 느렸음. 러너가 붐비면 한쪽만 늦게 올라가도 됨)
-        os: [windows-latest, macos-14, macos-15-intel]   # 2026-12-07 시험: macos-15 러너 대기 취소 3번 → macos-14(같은 애플 실리콘)
+        os: [windows-latest, macos-26, macos-15-intel]   # 2026-12-07 시험: macos-15 러너 용량 부족 취소 3번, macos-14는 지원 끝 → macos-26(애플 실리콘)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
