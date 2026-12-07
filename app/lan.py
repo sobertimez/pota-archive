@@ -42,21 +42,84 @@ def save(d: dict):
     tmp.replace(FILE)
 
 
-def lan_ip() -> str | None:
-    """와이파이(사설망) 주소. 바깥으로 패킷을 보내지 않고 경로만 물어본다."""
-    import os
-    if os.environ.get("POTA_LAN_IP"):  # 시험용(127.0.0.2 등 — 방화벽 창 없이 시험)
-        return os.environ["POTA_LAN_IP"]
+def _private(ip: str | None) -> bool:
+    if not ip:
+        return False
+    if ip.startswith(("10.", "192.168.")):
+        return True
+    try:
+        return ip.startswith("172.") and 16 <= int(ip.split(".")[1]) <= 31
+    except (ValueError, IndexError):
+        return False
+
+
+def _route_ip(target: str) -> str | None:
+    """그 주소로 가는 경로의 내 주소. UDP connect라 패킷은 나가지 않는다."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        s.connect(("10.255.255.255", 1))
-        ip = s.getsockname()[0]
+        s.connect((target, 1))
+        return s.getsockname()[0]
     except OSError:
-        ip = None
+        return None
     finally:
         s.close()
-    if ip and (ip.startswith(("10.", "192.168.")) or (ip.startswith("172.") and 16 <= int(ip.split(".")[1]) <= 31)):
-        return ip
+
+
+# 가상 장치(VPN·도커·가상 머신·핫스팟 다리)는 휴대폰이 닿는 주소가 아니다
+_VIRTUAL = ("utun", "ipsec", "ppp", "tun", "tap", "bridge", "vmnet", "vboxnet", "docker", "veth",
+            "awdl", "llw", "gif", "stf", "anpi", "ap1", "lo")
+
+
+def _mac_ips() -> list[str]:
+    """맥: 바깥으로 아무것도 보내지 않고 장치 주소를 읽는다(로컬 네트워크 권한·VPN 영향 없음).
+    와이파이·유선(en*) 먼저, 기본 경로 장치를 맨 앞에."""
+    import re
+    import subprocess
+
+    def run(*cmd) -> str:
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=3).stdout
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+    found: list[tuple[str, str]] = []   # (장치, 주소)
+    dev = None
+    for line in run("/sbin/ifconfig").splitlines():
+        m = re.match(r"^([a-zA-Z0-9]+):", line)
+        if m:
+            dev = m.group(1)
+            continue
+        m = re.match(r"\s+inet (\d+\.\d+\.\d+\.\d+)", line)
+        if m and dev and not dev.startswith(_VIRTUAL):
+            found.append((dev, m.group(1)))
+    default = ""
+    m = re.search(r"interface:\s*(\S+)", run("/sbin/route", "-n", "get", "default"))
+    if m:
+        default = m.group(1)
+    found.sort(key=lambda x: (x[0] != default, not x[0].startswith("en"), x[0]))
+    return [ip for _, ip in found]
+
+
+def lan_ip() -> str | None:
+    """와이파이(사설망) 주소."""
+    import os
+    import sys
+    if os.environ.get("POTA_LAN_IP"):  # 시험용(127.0.0.2 등 — 방화벽 창 없이 시험)
+        return os.environ["POTA_LAN_IP"]
+    cand: list[str] = []
+    if sys.platform == "darwin":
+        # 2026-12-07 맥 친구 「와이파이(공유기)에 연결돼 있지 않아요」: 경로 묻기는 맥에서
+        # 로컬 네트워크 권한(macOS 15~)·VPN(utun 100.x) 때문에 실패하거나 엉뚱한 주소가 나온다.
+        cand += _mac_ips()
+    for target in ("10.255.255.255", "192.168.255.255", "8.8.8.8"):
+        cand.append(_route_ip(target) or "")
+    try:
+        cand += socket.gethostbyname_ex(socket.gethostname())[2]
+    except OSError:
+        pass
+    for ip in cand:
+        if _private(ip) and not ip.startswith("169.254."):
+            return ip
     return None
 
 
@@ -72,7 +135,7 @@ def start(server_cls, handler, port: int) -> str:
             return ""
         ip = lan_ip()
         if not ip:
-            st["error"] = "와이파이(공유기)에 연결돼 있지 않아요"
+            st["error"] = "이 컴퓨터의 와이파이 주소를 찾지 못했어요. 와이파이에 연결돼 있는지 확인하고, VPN을 켜 두었다면 끄고 다시 켜 주세요"
             return st["error"]
         try:
             srv = server_cls((ip, port), handler)

@@ -91,7 +91,9 @@ def mac_finish(app: Path, ver: str) -> Path:
     pl = app / "Contents" / "Info.plist"
     d = plistlib.loads(pl.read_bytes())
     d.update({"CFBundleShortVersionString": ver, "CFBundleVersion": ver,
-              "CFBundleName": "포타 보관함", "CFBundleDisplayName": "포타 보관함"})
+              "CFBundleName": "포타 보관함", "CFBundleDisplayName": "포타 보관함",
+              # 휴대폰에서 열기(같은 와이파이) — macOS 15~ 로컬 네트워크 권한 창에 보이는 설명
+              "NSLocalNetworkUsageDescription": "같은 와이파이의 휴대폰에서 보관함을 열 수 있게 해요."})
     pl.write_bytes(plistlib.dumps(d))
     run(["codesign", "--force", "--sign", "-", str(app)])
     run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app)])
