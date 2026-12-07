@@ -23,6 +23,7 @@ jobs:
           - os: macos-15-intel
           - os: macos-15-intel
             cross: arm64
+          - os: macos-15   # 애플 실리콘 러너(어제 친구 맥에서 확인된 방식) — 차례를 받으면 같은 이름 mac-silicon.zip을 덮어씀
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
