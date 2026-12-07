@@ -75,6 +75,10 @@ def build() -> Path:
            ("--windowed" if MAC else "--console"), str(src / "server.py")]
     if MAC:
         cmd[cmd.index("--onedir") + 1:cmd.index("--onedir") + 1] = ["--osx-bundle-identifier", "local.pota.archive"]
+        # 인텔 맥에서 애플 실리콘용 만들기(2026-12-07: GitHub 실리콘 러너 용량 부족으로 대기 취소 반복)
+        # → universal2 파이썬 + universal2 lxml 등으로 POTA_TARGET_ARCH=arm64
+        if os.environ.get("POTA_TARGET_ARCH"):
+            cmd[cmd.index("--onedir") + 1:cmd.index("--onedir") + 1] = ["--target-arch", os.environ["POTA_TARGET_ARCH"]]
     run(cmd, cwd=work)
     out = work / "dist" / (f"{name}.app" if MAC else name)
     if MAC:
@@ -145,7 +149,8 @@ def package(out: Path, ver: str) -> Path:
     RELEASE.mkdir(exist_ok=True)
     # 맥은 칩별로 따로: 애플 실리콘(arm64) = mac-silicon, 인텔 = mac-intel (2026-12-06, 인텔 빌드를 로제타로 돌리면 로그인 창이 아주 느렸음)
     import platform
-    tag = ("mac-silicon" if platform.machine() == "arm64" else "mac-intel") if MAC else "win64"
+    arch = os.environ.get("POTA_TARGET_ARCH") or platform.machine()
+    tag = ("mac-silicon" if arch == "arm64" else "mac-intel") if MAC else "win64"
     zpath = RELEASE / f"PotaArchive-{ver}-{tag}.zip"
     top = "포타 보관함"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:

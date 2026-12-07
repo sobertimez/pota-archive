@@ -16,23 +16,47 @@ jobs:
       matrix:
         # 맥은 칩별로 두 개: macos-15 = 애플 실리콘(arm64) → mac-silicon.zip, macos-15-intel → mac-intel.zip
         # (2026-12-06: 인텔 빌드 하나만 두니 애플 실리콘 맥에서 로제타로 돌며 로그인 창이 아주 느렸음. 러너가 붐비면 한쪽만 늦게 올라가도 됨)
-        os: [windows-latest, macos-26, macos-15-intel]   # 2026-12-07 시험: macos-15 러너 용량 부족 취소 3번, macos-14는 지원 끝 → macos-26(애플 실리콘)
+        # 2026-12-07 시험: GitHub 애플 실리콘 러너(macos-15·26) 용량 부족으로 대기 취소 반복, macos-14는 지원 끝
+        # → 인텔 러너에서 universal2 파이썬으로 arm64를 만든다(cross: arm64)
+        include:
+          - os: windows-latest
+          - os: macos-15-intel
+          - os: macos-15-intel
+            cross: arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - if: ${{ !matrix.cross }}
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: python build/build.py
+      - if: ${{ !matrix.cross }}
+        run: pip install -r requirements.txt
+      - if: ${{ !matrix.cross }}
+        run: python build/build.py
         env:
           PYTHONUTF8: "1"
+      # 인텔 맥에서 애플 실리콘용: python.org universal2 파이썬 + 컴파일된 부품(lxml·charset_normalizer)은 universal2 휠로
+      - if: ${{ matrix.cross }}
+        run: |
+          curl -sSLo py.pkg https://www.python.org/ftp/python/3.12.8/python-3.12.8-macos11.pkg
+          sudo installer -pkg py.pkg -target /
+          PY=/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
+          file "$PY"
+          $PY -m pip install -r requirements.txt
+          SITE=$($PY -c "import sysconfig;print(sysconfig.get_paths()['purelib'])")
+          $PY -m pip install --upgrade --no-deps --only-binary=:all: --platform macosx_11_0_universal2 --target "$SITE" lxml charset_normalizer
+          find "$SITE" -name "*.so" -exec lipo -archs {} \; | sort | uniq -c
+          $PY build/build.py
+        env:
+          PYTHONUTF8: "1"
+          POTA_TARGET_ARCH: arm64
       - uses: actions/upload-artifact@v4
         with:
-          name: PotaArchive-${{ matrix.os }}
+          name: PotaArchive-${{ matrix.os }}${{ matrix.cross }}
           path: release/*.zip
       - if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
